@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #f5f6f8;
+  color: #222429;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Iconic Temp-Mail dashed address box */
+.tm2-dashed-box {
+  border: 1.5px dashed #3f434c;
+  border-radius: 10px;
+}
+
+/* Crisp elevated white action pills */
+.tm2-action-pill {
+  background-color: #f8f9fb;
+  border: 1px solid #edf0f4;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.06);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.tm2-action-pill:hover:not(:disabled) {
+  background-color: #ffffff;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.1);
+  transform: translateY(-1px);
+}
+
+.tm2-action-pill:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* White cards on #f5f6f8 body */
+.tm-card {
+  background: #ffffff;
+  border: 1px solid #e7eaef;
+  box-shadow: 0 6px 24px -10px rgba(17, 24, 39, 0.08);
+}
+
+/* Secondary auth/dashboard pages light background */
+.tm-hero-bg {
+  background-color: #f5f6f8;
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(142, 148, 160, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 196, 151, 0.65);
+}
