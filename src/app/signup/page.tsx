@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '@/components/TurnstileWidget';
 import { api, ApiClientError } from '@/lib/api';
 
@@ -14,6 +16,8 @@ function getPasswordStrength(pw: string): { label: string; score: number; color:
 }
 
 export default function SignupPage() {
+  const router = useRouter();
+  const { refresh } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -33,7 +37,12 @@ export default function SignupPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await api.signup(email, password, turnstileToken || undefined);
+      const res = await api.signup(email, password, turnstileToken || undefined);
+      if (res.autoVerified) {
+        await refresh();
+        router.push('/dashboard');
+        return;
+      }
       setSent(true);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Unable to create account');
