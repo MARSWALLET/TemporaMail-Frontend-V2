@@ -4,7 +4,18 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Check, Copy, Download, LogOut, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  KeyRound,
+  LogOut,
+  Mail,
+  Settings,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+} from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { api, ApiClientError, type UserSessionItem } from '@/lib/api';
 
@@ -30,7 +41,7 @@ export default function SettingsPage() {
     void QRCode.toDataURL(totpSetup.otpauthUrl, {
       width: 220,
       margin: 2,
-      color: { dark: '#09090b', light: '#ffffff' },
+      color: { dark: '#222429', light: '#ffffff' },
     })
       .then(setTotpQrDataUrl)
       .catch(() => setTotpQrDataUrl(''));
@@ -109,209 +120,250 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16">
-        <div className="h-40 animate-pulse rounded-3xl bg-slate-100" />
+      <div className="mx-auto max-w-[1040px] px-4 py-16">
+        <div className="h-44 animate-pulse rounded-xl bg-white" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="tm-hero-bg flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
-        <div className="tm-card max-w-md rounded-3xl p-8 text-center">
-          <h1 className="text-xl font-bold text-slate-900">Sign in to access settings</h1>
-          <Link
-            href="/login"
-            className="mt-5 inline-block rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Sign in
-          </Link>
+      <div className="bg-[#f5f6f8] px-4 py-20">
+        <div className="mx-auto max-w-md overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-sm">
+          <div className="bg-[#222429] px-6 py-4 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            Security &amp; Settings
+          </div>
+          <div className="p-7 text-center">
+            <h1 className="font-mono text-lg font-bold text-[#222429]">
+              Sign in to access settings
+            </h1>
+            <Link
+              href="/login"
+              className="mt-5 inline-flex items-center justify-center rounded-full bg-[#00c497] px-6 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#00b087]"
+            >
+              Sign in
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="tm-hero-bg min-h-[calc(100vh-8rem)] py-10">
-      <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Security &amp; Settings</h1>
-          <p className="text-sm text-slate-500">Manage two-factor authentication, sessions, and privacy.</p>
-        </div>
+    <div className="bg-[#f5f6f8] pb-16">
+      {/* Dark Charcoal v2 Header Band */}
+      <section className="w-full bg-[#222429] px-4 pt-6 pb-8 text-white sm:px-6">
+        <div className="mx-auto flex max-w-[1040px] flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="font-mono text-2xl font-bold tracking-tight text-white">
+              Security &amp; Settings
+            </h1>
+            <p className="mt-1 font-mono text-xs text-[#9aa0ac]">
+              Manage two-factor authentication, active sessions, and account privacy.
+            </p>
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-4 py-2 font-mono text-xs font-medium text-zinc-200 transition hover:bg-[#3e4149]"
+            >
+              <Mail className="h-3.5 w-3.5 text-[#00c497]" />
+              Saved Inboxes
+            </Link>
+            <Link
+              href="/dashboard/api-keys"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-4 py-2 font-mono text-xs font-medium text-zinc-200 transition hover:bg-[#3e4149]"
+            >
+              <KeyRound className="h-3.5 w-3.5 text-[#00c497]" />
+              API Keys
+            </Link>
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-2 font-mono text-xs font-bold text-[#18191d]"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              2FA &amp; Settings
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-8 sm:px-6">
         {notice && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="rounded-xl border border-[#00c497]/40 bg-[#00c497]/10 px-4 py-3 font-mono text-xs font-semibold text-[#007a5e]">
             {notice}
           </div>
         )}
         {error && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-mono text-xs font-semibold text-red-700">
             {error}
           </div>
         )}
 
         {/* Two-Factor Auth */}
-        <section className="tm-card rounded-3xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Two-Factor Authentication (TOTP)</h2>
-                <p className="text-xs text-slate-500">
-                  Status:{' '}
-                  <span
-                    className={`font-semibold ${
-                      user.totpEnabled ? 'text-emerald-600' : 'text-slate-600'
-                    }`}
-                  >
-                    {user.totpEnabled ? 'Enabled' : 'Not enabled'}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {!user.totpEnabled && !totpSetup && (
-              <button
-                type="button"
-                onClick={() => void handleStart2fa()}
-                className="rounded-2xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-              >
-                Enable 2FA
-              </button>
-            )}
+        <section className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]">
+          <div className="flex items-center justify-between bg-[#222429] px-6 py-3.5 text-white">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase">
+              <ShieldCheck className="h-4 w-4 text-[#00c497]" />
+              Two-Factor Authentication (TOTP)
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                user.totpEnabled
+                  ? 'bg-[#00c497] text-[#18191d]'
+                  : 'bg-[#32343a] text-zinc-300'
+              }`}
+            >
+              {user.totpEnabled ? 'Enabled' : 'Not enabled'}
+            </span>
           </div>
 
-          {totpSetup && (
-            <form
-              onSubmit={(e) => void handleEnable2fa(e)}
-              className="mt-5 space-y-4 border-t border-zinc-200 pt-5 dark:border-zinc-800"
-            >
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Scan this QR code with Google Authenticator, 1Password, Apple Passwords, or Authy,
-                or enter the setup key manually, then enter the 6-digit code to confirm:
+          <div className="p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-[#4b5563]">
+                Protect your account with a 6-digit authenticator code (Google Authenticator,
+                1Password, Apple Passwords, or Authy).
               </p>
+              {!user.totpEnabled && !totpSetup && (
+                <button
+                  type="button"
+                  onClick={() => void handleStart2fa()}
+                  className="rounded-full bg-[#00c497] px-5 py-2 font-mono text-xs font-bold text-white transition hover:bg-[#00b087]"
+                >
+                  Enable 2FA
+                </button>
+              )}
+            </div>
 
-              <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-                <div className="flex h-48 w-48 shrink-0 items-center justify-center rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-xs dark:border-zinc-700">
-                  {totpQrDataUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={totpQrDataUrl}
-                      alt="Authenticator app QR code"
-                      className="h-full w-full"
-                    />
-                  ) : (
-                    <span className="text-xs text-zinc-400">Generating QR...</span>
-                  )}
-                </div>
+            {totpSetup && (
+              <form
+                onSubmit={(e) => void handleEnable2fa(e)}
+                className="mt-5 space-y-4 border-t border-[#edf0f4] pt-5"
+              >
+                <p className="text-xs text-[#6b7280]">
+                  Scan this QR code with your authenticator app, or copy the manual key below, then
+                  enter the 6-digit code to confirm:
+                </p>
 
-                <div className="min-w-0 flex-1 space-y-3">
-                  <div>
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        Manual Setup Key
-                      </span>
+                <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+                  <div className="flex h-48 w-48 shrink-0 items-center justify-center rounded-xl border border-[#e7eaef] bg-white p-2.5 shadow-xs">
+                    {totpQrDataUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={totpQrDataUrl}
+                        alt="Authenticator app QR code"
+                        className="h-full w-full"
+                      />
+                    ) : (
+                      <span className="font-mono text-xs text-zinc-400">Generating QR...</span>
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-bold tracking-wide text-[#6b7280] uppercase">
+                          Manual Setup Key
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard?.writeText(totpSetup.secret);
+                            setCopiedSecret(true);
+                            setTimeout(() => setCopiedSecret(false), 1800);
+                          }}
+                          className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#00a67f] hover:underline"
+                        >
+                          {copiedSecret ? (
+                            <>
+                              <Check className="h-3 w-3" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" /> Copy key
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <code className="block break-all rounded-xl border border-[#e7eaef] bg-[#f8f9fb] px-3.5 py-2.5 font-mono text-xs font-bold tracking-wider text-[#222429]">
+                        {totpSetup.secret}
+                      </code>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        type="text"
+                        required
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        value={totpCode}
+                        onChange={(e) => setTotpCode(e.target.value)}
+                        placeholder="6-digit code"
+                        className="w-44 rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2 font-mono text-sm tracking-widest text-[#222429] outline-none focus:border-[#00c497] focus:bg-white"
+                      />
                       <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(totpSetup.secret);
-                          setCopiedSecret(true);
-                          setTimeout(() => setCopiedSecret(false), 1800);
-                        }}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                        type="submit"
+                        className="rounded-full bg-[#00c497] px-5 py-2 font-mono text-xs font-bold text-white hover:bg-[#00b087]"
                       >
-                        {copiedSecret ? (
-                          <>
-                            <Check className="h-3 w-3" /> Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" /> Copy key
-                          </>
-                        )}
+                        Confirm &amp; Enable
                       </button>
                     </div>
-                    <code className="block break-all rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-mono text-xs font-bold tracking-wider text-zinc-900 dark:border-zinc-800 dark:bg-[#18181b] dark:text-zinc-100">
-                      {totpSetup.secret}
-                    </code>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      type="text"
-                      required
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      value={totpCode}
-                      onChange={(e) => setTotpCode(e.target.value)}
-                      placeholder="6-digit code"
-                      className="w-44 rounded-xl border border-zinc-200 px-3.5 py-2 font-mono text-sm tracking-widest outline-none focus:border-blue-500 dark:border-zinc-800 dark:bg-[#18181b] dark:text-zinc-100"
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                    >
-                      Confirm &amp; Enable
-                    </button>
                   </div>
                 </div>
-              </div>
-            </form>
-          )}
+              </form>
+            )}
 
-          {recoveryCodes && (
-            <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
-              <p className="text-xs font-bold text-amber-900">
-                Save these single-use recovery codes now — they will not be shown again:
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-5">
-                {recoveryCodes.map((c) => (
-                  <span key={c} className="rounded-lg bg-white px-2.5 py-1.5 text-center font-semibold text-slate-800">
-                    {c}
-                  </span>
-                ))}
+            {recoveryCodes && (
+              <div className="mt-5 rounded-xl border border-[#ffea00] bg-[#222429] p-4 text-white">
+                <p className="font-mono text-xs font-bold text-[#ffea00]">
+                  Save these single-use recovery codes now — they will not be shown again:
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-5">
+                  {recoveryCodes.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-lg bg-[#32343a] px-2.5 py-1.5 text-center font-semibold text-white"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
         {/* Active Sessions */}
-        <section className="tm-card rounded-3xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
-                <Smartphone className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Active Sessions</h2>
-                <p className="text-xs text-slate-500">Devices currently signed in to your account.</p>
-              </div>
-            </div>
+        <section className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#222429] px-6 py-3.5 text-white">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase">
+              <Smartphone className="h-4 w-4 text-[#00c497]" />
+              Active Sessions ({sessions.length})
+            </span>
             <button
               type="button"
               onClick={() => void handleLogoutAll()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-3.5 py-1 font-mono text-[11px] font-semibold text-zinc-200 transition hover:bg-red-500/20 hover:text-red-300"
             >
               <LogOut className="h-3.5 w-3.5" />
               Log out everywhere
             </button>
           </div>
 
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="divide-y divide-[#edf0f4] px-6">
             {sessions.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+              <li key={s.id} className="flex items-center justify-between gap-3 py-3.5 text-xs">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-800">
+                  <p className="truncate font-semibold text-[#222429]">
                     {s.userAgent || 'Unknown device'}{' '}
                     {s.current && (
-                      <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700">
+                      <span className="ml-1.5 rounded-full bg-[#00c497]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#008f6d]">
                         This device
                       </span>
                     )}
                   </p>
-                  <p className="text-slate-400">
+                  <p className="mt-0.5 font-mono text-[11px] text-[#8e94a0]">
                     IP {s.ip} · Last active {new Date(s.lastSeenAt).toLocaleString()}
                   </p>
                 </div>
@@ -323,7 +375,7 @@ export default function SettingsPage() {
                         setSessions((prev) => prev.filter((item) => item.id !== s.id));
                       })
                     }
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 font-medium text-slate-600 hover:border-rose-200 hover:text-rose-600"
+                    className="rounded-full border border-[#dce0e8] px-3 py-1 font-mono text-[11px] font-semibold text-[#4b5563] transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                   >
                     Revoke
                   </button>
@@ -333,57 +385,61 @@ export default function SettingsPage() {
           </ul>
         </section>
 
-        {/* Data Export & Delete Account */}
-        <section className="tm-card rounded-3xl p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Your Data (GDPR)</h2>
-              <p className="text-xs text-slate-500">Download a JSON export of your account data.</p>
+        {/* Data Export & Danger Zone */}
+        <div className="grid gap-6 md:grid-cols-2">
+          <section className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-xs">
+            <div className="bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+              Export Account Data
             </div>
-            <button
-              type="button"
-              onClick={() => void handleExport()}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-            >
-              <Download className="h-4 w-4" />
-              Export JSON
-            </button>
-          </div>
+            <div className="p-6">
+              <p className="text-xs leading-relaxed text-[#6b7280]">
+                Download a JSON archive of your account profile, saved addresses, and API key
+                metadata.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleExport()}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#222429] px-5 py-2 font-mono text-xs font-bold text-white transition hover:bg-[#32353d]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#00c497]" />
+                Export JSON
+              </button>
+            </div>
+          </section>
 
-          <form
-            onSubmit={(e) => void handleDeleteAccount(e)}
-            className="border-t border-slate-100 pt-5"
-          >
-            <h3 className="text-sm font-bold text-rose-700">Delete Account</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Permanently deletes your account, saved addresses, and API keys. Type your email to confirm.
-            </p>
-            <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+          <section className="overflow-hidden rounded-xl border border-red-200 bg-white shadow-xs">
+            <div className="bg-red-600 px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+              Delete Account
+            </div>
+            <form onSubmit={(e) => void handleDeleteAccount(e)} className="space-y-3 p-6">
+              <p className="text-xs text-[#6b7280]">
+                Permanently remove your account, saved addresses, and API keys.
+              </p>
               <input
                 type="email"
                 required
                 value={deleteEmail}
                 onChange={(e) => setDeleteEmail(e.target.value)}
-                placeholder={user.email}
-                className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs outline-none focus:border-rose-400"
+                placeholder={`Type ${user.email} to confirm`}
+                className="w-full rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2 font-mono text-xs text-[#222429] outline-none focus:border-red-500 focus:bg-white"
               />
               <input
                 type="password"
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder="Current password"
-                className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs outline-none focus:border-rose-400"
+                placeholder="Password (leave blank for Google-only)"
+                className="w-full rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2 font-mono text-xs text-[#222429] outline-none focus:border-red-500 focus:bg-white"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-5 py-2 font-mono text-xs font-bold text-white transition hover:bg-red-700"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Delete Account
+                Delete permanently
               </button>
-            </div>
-          </form>
-        </section>
+            </form>
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
@@ -10,6 +9,7 @@ import {
   KeyRound,
   Mail,
   Plus,
+  Settings,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -107,26 +107,33 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-16">
-        <div className="h-40 animate-pulse rounded-3xl bg-slate-100" />
+      <div className="mx-auto max-w-[1040px] px-4 py-16">
+        <div className="h-44 animate-pulse rounded-xl bg-white" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="tm-hero-bg flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
-        <div className="tm-card max-w-md rounded-3xl p-8 text-center">
-          <h1 className="text-xl font-bold text-slate-900">Sign in to view your dashboard</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Save addresses for up to 24 hours, reserve custom names, and manage API keys.
-          </p>
-          <Link
-            href="/login"
-            className="mt-5 inline-block rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Sign in
-          </Link>
+      <div className="bg-[#f5f6f8] px-4 py-20">
+        <div className="mx-auto max-w-md overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-sm">
+          <div className="bg-[#222429] px-6 py-4 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            Account Dashboard
+          </div>
+          <div className="p-7 text-center">
+            <h1 className="font-mono text-lg font-bold text-[#222429]">
+              Sign in to view your dashboard
+            </h1>
+            <p className="mt-2 text-sm text-[#6b7280]">
+              Save addresses for up to 24 hours, reserve custom names, and manage API keys.
+            </p>
+            <Link
+              href="/login"
+              className="mt-5 inline-flex items-center justify-center rounded-full bg-[#00c497] px-6 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-[#00b087]"
+            >
+              Sign in
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -135,126 +142,172 @@ export default function DashboardPage() {
   const customUsed = inboxes.filter((i) => i.customName).length;
 
   return (
-    <div className="tm-hero-bg min-h-[calc(100vh-8rem)] py-10">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
-        {/* Header + Plan Usage Meters */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-            <p className="text-sm text-slate-500">
-              Signed in as <span className="font-medium text-slate-700">{user.email}</span> ·{' '}
-              <span className="font-semibold text-blue-600 capitalize">{user.planId} plan</span>
-            </p>
-          </div>
-          <Link
-            href="/dashboard/api-keys"
-            className="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
-          >
-            <KeyRound className="h-4 w-4" />
-            Manage API Keys
-          </Link>
-        </div>
+    <div className="bg-[#f5f6f8] pb-16">
+      {/* Dark Charcoal v2 Sub-Hero Band */}
+      <section className="w-full bg-[#222429] px-4 pt-6 pb-9 text-white sm:px-6">
+        <div className="mx-auto max-w-[1040px]">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-mono text-2xl font-bold tracking-tight text-white">
+                  Dashboard
+                </h1>
+                <span className="rounded-full bg-[#ffea00] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#18191d] uppercase">
+                  {user.planId} plan
+                </span>
+              </div>
+              <p className="mt-1 font-mono text-xs text-[#9aa0ac]">
+                Signed in as <span className="text-white">{user.email}</span>
+              </p>
+            </div>
 
-        {/* Plan Meter Cards */}
-        {entitlements && (
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="tm-card rounded-2xl p-5">
-              <p className="text-xs font-semibold text-slate-500 uppercase">Active Addresses</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {inboxes.length}{' '}
-                <span className="text-sm font-normal text-slate-400">
-                  / {entitlements.maxActiveAddresses}
-                </span>
-              </p>
-            </div>
-            <div className="tm-card rounded-2xl p-5">
-              <p className="text-xs font-semibold text-slate-500 uppercase">Custom Names</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {customUsed}{' '}
-                <span className="text-sm font-normal text-slate-400">
-                  / {entitlements.maxReservedCustomNames}
-                </span>
-              </p>
-            </div>
-            <div className="tm-card rounded-2xl p-5">
-              <p className="text-xs font-semibold text-slate-500 uppercase">Max Retention</p>
-              <p className="mt-2 text-2xl font-bold text-blue-600">
-                {Math.round(entitlements.maxInboxLifetimeMinutes / 60)}h
-              </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-2 font-mono text-xs font-bold text-[#18191d]"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                Saved Inboxes
+              </Link>
+              <Link
+                href="/dashboard/api-keys"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-4 py-2 font-mono text-xs font-medium text-zinc-200 transition hover:bg-[#3e4149]"
+              >
+                <KeyRound className="h-3.5 w-3.5 text-[#00c497]" />
+                API Keys
+              </Link>
+              <Link
+                href="/settings"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-4 py-2 font-mono text-xs font-medium text-zinc-200 transition hover:bg-[#3e4149]"
+              >
+                <Settings className="h-3.5 w-3.5 text-[#00c497]" />
+                2FA &amp; Settings
+              </Link>
             </div>
           </div>
-        )}
 
-        {/* Create New Saved Address */}
-        <form onSubmit={(e) => void handleCreate(e)} className="tm-card rounded-3xl p-6">
-          <h2 className="text-base font-bold text-slate-900">Create a saved address</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Leave custom name blank for a random address, or reserve a custom local part (3–30 chars).
-          </p>
-
-          {error && (
-            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
-              {error}
+          {/* Plan Meter Cards inside Dark Band */}
+          {entitlements && (
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <div className="tm2-dashed-box bg-[#282b31]/70 px-5 py-4">
+                <p className="font-mono text-[11px] font-semibold tracking-wider text-[#8e94a0] uppercase">
+                  Active Addresses
+                </p>
+                <p className="mt-1.5 font-mono text-2xl font-bold text-white">
+                  {inboxes.length}{' '}
+                  <span className="text-sm font-normal text-[#8e94a0]">
+                    / {entitlements.maxActiveAddresses}
+                  </span>
+                </p>
+              </div>
+              <div className="tm2-dashed-box bg-[#282b31]/70 px-5 py-4">
+                <p className="font-mono text-[11px] font-semibold tracking-wider text-[#8e94a0] uppercase">
+                  Custom Names
+                </p>
+                <p className="mt-1.5 font-mono text-2xl font-bold text-white">
+                  {customUsed}{' '}
+                  <span className="text-sm font-normal text-[#8e94a0]">
+                    / {entitlements.maxReservedCustomNames}
+                  </span>
+                </p>
+              </div>
+              <div className="tm2-dashed-box bg-[#282b31]/70 px-5 py-4">
+                <p className="font-mono text-[11px] font-semibold tracking-wider text-[#8e94a0] uppercase">
+                  Max Retention
+                </p>
+                <p className="mt-1.5 font-mono text-2xl font-bold text-[#00c497]">
+                  {Math.round(entitlements.maxInboxLifetimeMinutes / 60)}h
+                </p>
+              </div>
             </div>
           )}
+        </div>
+      </section>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-12">
-            <input
-              type="text"
-              value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
-              placeholder="Custom name (optional, e.g. dev-alerts)"
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:col-span-5"
-            />
-            <select
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 sm:col-span-3"
-            >
-              {domains.map((d) => (
-                <option key={d} value={d}>
-                  @{d}
-                </option>
-              ))}
-            </select>
-            <select
-              value={ttlMinutes}
-              onChange={(e) => setTtlMinutes(Number(e.target.value))}
-              className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 sm:col-span-2"
-            >
-              <option value={60}>1 hour</option>
-              <option value={360}>6 hours</option>
-              <option value={1440}>24 hours</option>
-            </select>
-            <button
-              type="submit"
-              disabled={creating}
-              className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:brightness-110 disabled:opacity-60 sm:col-span-2"
-            >
-              <Plus className="h-4 w-4" />
-              Create
-            </button>
+      <div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-8 sm:px-6">
+        {/* Create New Saved Address Card */}
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]"
+        >
+          <div className="bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            Create a Saved Address
+          </div>
+          <div className="p-6">
+            <p className="text-xs text-[#6b7280]">
+              Leave custom name blank for a random address, or reserve a custom local part (3–30
+              chars).
+            </p>
+
+            {error && (
+              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+                {error}
+              </div>
+            )}
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-12">
+              <input
+                type="text"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="Custom name (optional, e.g. dev-alerts)"
+                className="rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2.5 font-mono text-sm text-[#222429] outline-none focus:border-[#00c497] focus:bg-white sm:col-span-5"
+              />
+              <select
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                className="rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2.5 font-mono text-sm text-[#222429] outline-none focus:border-[#00c497] focus:bg-white sm:col-span-3"
+              >
+                {domains.map((d) => (
+                  <option key={d} value={d}>
+                    @{d}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={ttlMinutes}
+                onChange={(e) => setTtlMinutes(Number(e.target.value))}
+                className="rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2.5 font-mono text-sm text-[#222429] outline-none focus:border-[#00c497] focus:bg-white sm:col-span-2"
+              >
+                <option value={60}>1 hour</option>
+                <option value={360}>6 hours</option>
+                <option value={1440}>24 hours</option>
+              </select>
+              <button
+                type="submit"
+                disabled={creating}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#00c497] px-5 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-[#00b087] disabled:opacity-60 sm:col-span-2"
+              >
+                <Plus className="h-4 w-4" />
+                {creating ? 'Creating…' : 'Create'}
+              </button>
+            </div>
           </div>
         </form>
 
-        {/* Saved Inboxes & Messages Split View */}
-        <div className="tm-card grid min-h-[380px] overflow-hidden rounded-3xl lg:grid-cols-12">
-          <div className="border-b border-slate-100 lg:col-span-5 lg:border-r lg:border-b-0">
-            <div className="border-b border-slate-100 bg-slate-50/70 px-5 py-3.5 text-xs font-semibold text-slate-600 uppercase">
+        {/* Saved Inboxes & Messages Split Card */}
+        <div className="grid min-h-[400px] overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)] lg:grid-cols-12">
+          <div className="border-b border-[#edf0f4] lg:col-span-5 lg:border-r lg:border-b-0">
+            <div className="bg-[#222429] px-5 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
               Your Saved Addresses ({inboxes.length})
             </div>
             {inboxes.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-10 text-center">
-                <Image src="/images/empty-inbox.svg" alt="No saved inboxes" width={160} height={124} />
-                <p className="mt-2 text-sm font-medium text-slate-600">No saved addresses yet</p>
+              <div className="flex flex-col items-center justify-center p-12 text-center">
+                <Mail className="mb-3 h-9 w-9 text-[#c5cad3]" />
+                <p className="font-mono text-sm font-semibold text-[#5a606d]">
+                  No saved addresses yet
+                </p>
+                <p className="mt-1 font-mono text-xs text-[#9aa0ac]">
+                  Create one above to keep it for up to 24 hours.
+                </p>
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-[#edf0f4]">
                 {inboxes.map((item) => (
                   <li
                     key={item.id}
                     className={`flex items-center justify-between gap-2 px-5 py-3.5 transition ${
-                      selectedInbox?.id === item.id ? 'bg-blue-50/70' : 'hover:bg-slate-50/70'
+                      selectedInbox?.id === item.id ? 'bg-[#00c497]/8' : 'hover:bg-[#f8f9fb]'
                     }`}
                   >
                     <button
@@ -262,16 +315,16 @@ export default function DashboardPage() {
                       onClick={() => setSelectedInbox(item)}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <p className="truncate font-mono text-sm font-semibold text-slate-900">
+                      <p className="truncate font-mono text-sm font-semibold text-[#222429]">
                         {item.address}
                       </p>
-                      <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#6b7280]">
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-blue-500" />
+                          <Clock className="h-3 w-3 text-[#00c497]" />
                           Expires {new Date(item.expiresAt).toLocaleString()}
                         </span>
                         {item.customName && (
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
+                          <span className="rounded-full bg-[#222429] px-2 py-0.5 font-mono text-[10px] font-bold text-[#ffea00]">
                             Custom
                           </span>
                         )}
@@ -281,11 +334,11 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => void handleCopy(item)}
-                        className="rounded-xl p-2 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                        className="rounded-full p-2 text-[#6b7280] transition hover:bg-[#00c497]/15 hover:text-[#00a67f]"
                         title="Copy address"
                       >
                         {copiedId === item.id ? (
-                          <Check className="h-4 w-4 text-emerald-500" />
+                          <Check className="h-4 w-4 text-[#00c497]" />
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
@@ -293,7 +346,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => void handleDelete(item.id)}
-                        className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-full p-2 text-[#6b7280] transition hover:bg-red-50 hover:text-red-600"
                         title="Delete address"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -305,64 +358,70 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className="p-6 lg:col-span-7">
-            {!selectedInbox ? (
-              <div className="flex h-full flex-col items-center justify-center text-center text-slate-400">
-                <Mail className="mb-2 h-8 w-8 text-blue-300" />
-                <p className="text-sm font-medium text-slate-600">Select an address to view messages</p>
-              </div>
-            ) : messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <p className="font-mono text-sm font-semibold text-blue-700">
-                  {selectedInbox.address}
-                </p>
-                <p className="mt-1 text-xs text-slate-500">No messages received yet.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <p className="font-mono text-xs font-semibold text-blue-700">
-                  {selectedInbox.address}
-                </p>
-                {messages.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() =>
-                      void api
-                        .getAccountInboxMessage(selectedInbox.id, m.id)
-                        .then(setActiveMessage)
-                    }
-                    className="block w-full rounded-2xl border border-slate-200/80 p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/30"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-blue-700">{m.from}</span>
-                      {m.hasOtp && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                          <Sparkles className="h-3 w-3" /> OTP
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-sm font-semibold text-slate-900">
-                      {m.subject || '(No subject)'}
-                    </p>
-                  </button>
-                ))}
-
-                {activeMessage && (
-                  <div className="mt-4 rounded-2xl border border-blue-100 bg-slate-50/70 p-4">
-                    <p className="text-sm font-bold text-slate-900">{activeMessage.subject}</p>
-                    {activeMessage.otp && (
-                      <p className="mt-2 font-mono text-lg font-bold text-emerald-700">
-                        OTP: {activeMessage.otp}
+          <div className="flex flex-col lg:col-span-7">
+            <div className="bg-[#222429] px-5 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+              {selectedInbox ? selectedInbox.address : 'Messages'}
+            </div>
+            <div className="flex-1 p-6">
+              {!selectedInbox ? (
+                <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center">
+                  <Mail className="mb-2 h-8 w-8 text-[#c5cad3]" />
+                  <p className="font-mono text-sm font-semibold text-[#5a606d]">
+                    Select an address to view messages
+                  </p>
+                </div>
+              ) : messages.length === 0 ? (
+                <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center">
+                  <p className="font-mono text-sm font-semibold text-[#222429]">
+                    {selectedInbox.address}
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-[#9aa0ac]">No messages received yet.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {messages.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() =>
+                        void api
+                          .getAccountInboxMessage(selectedInbox.id, m.id)
+                          .then(setActiveMessage)
+                      }
+                      className="block w-full rounded-xl border border-[#e7eaef] p-4 text-left transition hover:border-[#00c497] hover:bg-[#f8f9fb]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-[#00a67f]">{m.from}</span>
+                        {m.hasOtp && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#00c497]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#008f6d]">
+                            <Sparkles className="h-3 w-3" /> OTP
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-sm font-semibold text-[#222429]">
+                        {m.subject || '(No subject)'}
                       </p>
-                    )}
-                    <pre className="mt-3 whitespace-pre-wrap font-mono text-xs text-slate-700">
-                      {activeMessage.text}
-                    </pre>
-                  </div>
-                )}
-              </div>
-            )}
+                    </button>
+                  ))}
+
+                  {activeMessage && (
+                    <div className="mt-4 rounded-xl border border-[#e7eaef] bg-[#f8f9fb] p-5">
+                      <p className="font-mono text-sm font-bold text-[#222429]">
+                        {activeMessage.subject}
+                      </p>
+                      {activeMessage.otp && (
+                        <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#00c497]/15 px-3.5 py-1 font-mono text-sm font-bold text-[#008f6d]">
+                          OTP: {activeMessage.otp}
+                        </div>
+                      )}
+                      <pre className="mt-3 whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#374151]">
+                        {activeMessage.text}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

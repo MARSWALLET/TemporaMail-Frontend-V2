@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { AlertTriangle, Check, Copy, KeyRound, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, Copy, KeyRound, Mail, Plus, Settings, Trash2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { api, API_BASE_URL, ApiClientError, type ApiKeyItem } from '@/lib/api';
 
@@ -83,55 +83,91 @@ export default function ApiKeysPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16">
-        <div className="h-40 animate-pulse rounded-3xl bg-slate-100" />
+      <div className="mx-auto max-w-[1040px] px-4 py-16">
+        <div className="h-44 animate-pulse rounded-xl bg-white" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="tm-hero-bg flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
-        <div className="tm-card max-w-md rounded-3xl p-8 text-center">
-          <h1 className="text-xl font-bold text-slate-900">Sign in to manage API keys</h1>
-          <Link
-            href="/login"
-            className="mt-5 inline-block rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Sign in
-          </Link>
+      <div className="bg-[#f5f6f8] px-4 py-20">
+        <div className="mx-auto max-w-md overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-sm">
+          <div className="bg-[#222429] px-6 py-4 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            API Keys
+          </div>
+          <div className="p-7 text-center">
+            <h1 className="font-mono text-lg font-bold text-[#222429]">
+              Sign in to manage API keys
+            </h1>
+            <Link
+              href="/login"
+              className="mt-5 inline-flex items-center justify-center rounded-full bg-[#00c497] px-6 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-[#00b087]"
+            >
+              Sign in
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="tm-hero-bg min-h-[calc(100vh-8rem)] py-10">
-      <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">API Keys</h1>
-          <p className="text-sm text-slate-500">
-            Create programmatic keys to generate inboxes and read OTPs from CI/CD or scripts.
-          </p>
-        </div>
+    <div className="bg-[#f5f6f8] pb-16">
+      {/* Dark Charcoal v2 Header Band */}
+      <section className="w-full bg-[#222429] px-4 pt-6 pb-8 text-white sm:px-6">
+        <div className="mx-auto flex max-w-[1040px] flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="font-mono text-2xl font-bold tracking-tight text-white">API Keys</h1>
+            <p className="mt-1 font-mono text-xs text-[#9aa0ac]">
+              Create programmatic keys to generate inboxes and read OTPs from CI/CD or scripts.
+            </p>
+          </div>
 
-        {/* Newly Created Key Banner (Shown Once) */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-4 py-2 font-mono text-xs font-medium text-zinc-200 transition hover:bg-[#3e4149]"
+            >
+              <Mail className="h-3.5 w-3.5 text-[#00c497]" />
+              Saved Inboxes
+            </Link>
+            <Link
+              href="/dashboard/api-keys"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-2 font-mono text-xs font-bold text-[#18191d]"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              API Keys
+            </Link>
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-4 py-2 font-mono text-xs font-medium text-zinc-200 transition hover:bg-[#3e4149]"
+            >
+              <Settings className="h-3.5 w-3.5 text-[#00c497]" />
+              2FA &amp; Settings
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-8 sm:px-6">
+        {/* Newly Created Key Banner */}
         {revealedKey && (
-          <div className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 via-yellow-50/70 to-white p-6 shadow-sm">
+          <div className="rounded-xl border border-[#ffea00] bg-[#222429] p-5 text-white shadow-sm">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ffea00]" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-slate-900">
+                <p className="font-mono text-sm font-bold text-white">
                   Copy your API key now — you won&apos;t see it again
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200 bg-white px-4 py-3">
-                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-semibold text-slate-900">
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-full bg-[#32343a] py-2 pr-2 pl-4">
+                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-semibold text-[#00c497]">
                     {revealedKey}
                   </code>
                   <button
                     type="button"
                     onClick={() => void copyRevealed()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-1.5 font-mono text-xs font-bold text-[#18191d] hover:bg-[#00b087]"
                   >
                     {copiedKey ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     {copiedKey ? 'Copied!' : 'Copy key'}
@@ -143,83 +179,90 @@ export default function ApiKeysPage() {
         )}
 
         {/* Create Key Card */}
-        <form onSubmit={(e) => void handleCreate(e)} className="tm-card rounded-3xl p-6">
-          <h2 className="text-base font-bold text-slate-900">Create a new API key</h2>
-          {error && (
-            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
-              {error}
-            </div>
-          )}
-
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Key name (e.g. Playwright E2E)"
-              className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-            <button
-              type="submit"
-              disabled={creating}
-              className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:brightness-110 disabled:opacity-60"
-            >
-              <Plus className="h-4 w-4" />
-              {creating ? 'Creating…' : 'Generate Key'}
-            </button>
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]"
+        >
+          <div className="bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            Create a New API Key
           </div>
+          <div className="p-6">
+            {error && (
+              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+                {error}
+              </div>
+            )}
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {AVAILABLE_SCOPES.map((scope) => {
-              const active = scopes.includes(scope);
-              return (
-                <button
-                  key={scope}
-                  type="button"
-                  onClick={() => toggleScope(scope)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    active
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200'
-                  }`}
-                >
-                  {scope}
-                </button>
-              );
-            })}
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Key name (e.g. Playwright E2E)"
+                className="flex-1 rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-4 py-2.5 font-mono text-sm text-[#222429] outline-none focus:border-[#00c497] focus:bg-white"
+              />
+              <button
+                type="submit"
+                disabled={creating}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#00c497] px-6 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-[#00b087] disabled:opacity-60"
+              >
+                <Plus className="h-4 w-4" />
+                {creating ? 'Creating…' : 'Generate Key'}
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {AVAILABLE_SCOPES.map((scope) => {
+                const active = scopes.includes(scope);
+                return (
+                  <button
+                    key={scope}
+                    type="button"
+                    onClick={() => toggleScope(scope)}
+                    className={`rounded-full px-3.5 py-1 font-mono text-xs font-semibold transition ${
+                      active
+                        ? 'bg-[#222429] text-[#00c497]'
+                        : 'border border-[#dce0e8] bg-[#f8f9fb] text-[#6b7280] hover:border-[#222429]'
+                    }`}
+                  >
+                    {scope}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </form>
 
         {/* Keys Table */}
-        <div className="tm-card overflow-hidden rounded-3xl">
-          <div className="border-b border-slate-100 bg-slate-50/70 px-6 py-3.5 text-xs font-semibold text-slate-600 uppercase">
+        <div className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]">
+          <div className="bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
             Your Keys ({keys.length})
           </div>
           {keys.length === 0 ? (
-            <div className="p-10 text-center text-sm text-slate-500">
-              <KeyRound className="mx-auto mb-2 h-7 w-7 text-blue-300" />
+            <div className="p-12 text-center font-mono text-xs text-[#9aa0ac]">
+              <KeyRound className="mx-auto mb-2.5 h-7 w-7 text-[#c5cad3]" />
               No API keys created yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#edf0f4]">
               {keys.map((k) => (
                 <div
                   key={k.id}
                   className="flex flex-col justify-between gap-3 px-6 py-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900">{k.name}</span>
-                      <code className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-[#222429]">{k.name}</span>
+                      <code className="rounded-full bg-[#f5f6f8] px-2.5 py-0.5 font-mono text-xs text-[#4b5563]">
                         {k.keyPrefix}…{k.last4}
                       </code>
                       {k.revokedAt ? (
-                        <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-600">
+                        <span className="rounded-full bg-red-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-red-600 uppercase">
                           Revoked
                         </span>
                       ) : (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span className="rounded-full bg-[#00c497]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#008f6d] uppercase">
                           Active
                         </span>
                       )}
@@ -228,7 +271,7 @@ export default function ApiKeysPage() {
                       {k.scopes.map((s) => (
                         <span
                           key={s}
-                          className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700"
+                          className="rounded-full bg-[#f5f6f8] px-2.5 py-0.5 font-mono text-[11px] text-[#4b5563]"
                         >
                           {s}
                         </span>
@@ -240,7 +283,7 @@ export default function ApiKeysPage() {
                     <button
                       type="button"
                       onClick={() => void handleRevoke(k.id)}
-                      className="inline-flex items-center gap-1.5 self-start rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 sm:self-center"
+                      className="inline-flex items-center gap-1.5 self-start rounded-full border border-red-200 bg-red-50 px-4 py-1.5 font-mono text-xs font-bold text-red-700 transition hover:bg-red-100 sm:self-center"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Revoke
@@ -252,15 +295,19 @@ export default function ApiKeysPage() {
           )}
         </div>
 
-        {/* Quick Curl Example */}
-        <div className="tm-card rounded-3xl p-6">
-          <p className="text-xs font-semibold text-slate-500 uppercase">Quick cURL Example</p>
-          <pre className="mt-3 overflow-x-auto rounded-2xl bg-slate-900 p-4 font-mono text-xs text-sky-200">
-            {`curl -X POST ${API_BASE_URL}/api/v1/inbox \\
+        {/* Quick cURL Example */}
+        <div className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]">
+          <div className="bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            Quick cURL Example
+          </div>
+          <div className="p-5">
+            <pre className="overflow-x-auto rounded-xl bg-[#222429] p-4 font-mono text-xs text-[#00c497]">
+              {`curl -X POST ${API_BASE_URL}/api/v1/inbox \\
   -H "Authorization: Bearer tm_live_YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"ttlMinutes": 60}'`}
-          </pre>
+  -d '{}'`}
+            </pre>
+          </div>
         </div>
       </div>
     </div>

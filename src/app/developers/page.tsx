@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Check, Code2, Copy, KeyRound, Terminal, Zap } from 'lucide-react';
+import { ArrowUpRight, Check, Code2, Copy, KeyRound, Smartphone, Terminal } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api';
 
 type LangTab = 'curl' | 'node' | 'python' | 'playwright';
@@ -95,26 +95,25 @@ export default function DevelopersPage() {
   }
 
   return (
-    <div className="tm-hero-bg min-h-[calc(100vh-8rem)] py-12">
-      <div className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/70 dark:text-sky-300">
+    <div className="bg-[#f5f6f8] pb-16">
+      {/* Dark Charcoal v2 Hero Band */}
+      <section className="w-full bg-[#222429] px-4 pt-8 pb-11 text-white sm:px-6">
+        <div className="mx-auto max-w-[960px] space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#32343a] px-3.5 py-1 font-mono text-xs font-semibold text-[#00c497]">
             <Code2 className="h-3.5 w-3.5" />
             TemporaMail REST &amp; SSE API
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          <h1 className="font-mono text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Automate email &amp; OTP testing in{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 bg-clip-text text-transparent dark:from-sky-400 dark:to-indigo-400">
-              5 lines of code.
-            </span>
+            <span className="text-[#00c497]">5 lines of code.</span>
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#9aa0ac]">
             Generate disposable inboxes via API, receive structured JSON with pre-extracted{' '}
-            <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700 dark:bg-blue-950 dark:text-sky-300">
+            <code className="rounded bg-[#32343a] px-1.5 py-0.5 font-mono text-xs text-[#00c497]">
               otp
             </code>{' '}
             and{' '}
-            <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700 dark:bg-blue-950 dark:text-sky-300">
+            <code className="rounded bg-[#32343a] px-1.5 py-0.5 font-mono text-xs text-[#00c497]">
               links
             </code>
             , and stream arrivals over SSE. Free accounts include 500 API requests/day.
@@ -122,7 +121,7 @@ export default function DevelopersPage() {
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/dashboard/api-keys"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full bg-[#00c497] px-5 py-2.5 font-mono text-xs font-bold text-[#18191d] transition hover:bg-[#00b087]"
             >
               <KeyRound className="h-4 w-4" />
               Get your API key
@@ -131,27 +130,30 @@ export default function DevelopersPage() {
               href="https://globeverify.com"
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500"
+              className="inline-flex items-center gap-2 rounded-full bg-[#ffea00] px-5 py-2.5 font-mono text-xs font-bold text-[#18191d] transition hover:bg-[#f5e000]"
             >
-              <Zap className="h-4 w-4 text-sky-500" />
-              Need SMS numbers too? GlobeVerify →
+              <Smartphone className="h-4 w-4" />
+              Need SMS numbers too? GlobeVerify
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
+      </section>
 
+      <div className="mx-auto max-w-[960px] space-y-6 px-4 pt-8 sm:px-6">
         {/* Interactive Code Recipes */}
-        <div className="tm-card overflow-hidden rounded-3xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/80">
+        <div className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#222429] px-4 py-3">
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(SNIPPETS) as LangTab[]).map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setTab(key)}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1 font-mono text-xs font-bold transition ${
                     tab === key
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                      ? 'bg-[#00c497] text-[#18191d]'
+                      : 'text-zinc-300 hover:bg-[#32343a] hover:text-white'
                   }`}
                 >
                   {SNIPPETS[key].label}
@@ -161,13 +163,17 @@ export default function DevelopersPage() {
             <button
               type="button"
               onClick={() => void copyCode()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-3.5 py-1 font-mono text-xs font-semibold text-zinc-200 transition hover:bg-[#3f424a]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-[#00c497]" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               {copied ? 'Copied!' : 'Copy snippet'}
             </button>
           </div>
-          <pre className="overflow-x-auto bg-slate-950 p-6 font-mono text-xs leading-relaxed text-sky-200">
+          <pre className="overflow-x-auto bg-[#1b1d22] p-6 font-mono text-xs leading-relaxed text-[#d1fae5]">
             {SNIPPETS[tab].code}
           </pre>
         </div>
@@ -175,22 +181,41 @@ export default function DevelopersPage() {
         {/* Endpoint Summary */}
         <div className="grid gap-4 sm:grid-cols-2">
           {[
-            { method: 'POST', path: '/api/v1/inbox', desc: 'Allocate a new temporary address (scope: inbox:create)' },
-            { method: 'GET', path: '/api/v1/inbox/:address/messages', desc: 'List messages with hasOtp flags (scope: messages:read)' },
-            { method: 'GET', path: '/api/v1/inbox/:address/messages/:id', desc: 'Full sanitized HTML, text, otp, links & attachments' },
-            { method: 'GET', path: '/api/v1/inbox/:address/stream', desc: 'Real-time Server-Sent Events (SSE) push stream' },
+            {
+              method: 'POST',
+              path: '/api/v1/inbox',
+              desc: 'Allocate a new temporary address (scope: inbox:create)',
+            },
+            {
+              method: 'GET',
+              path: '/api/v1/inbox/:address/messages',
+              desc: 'List messages with hasOtp flags (scope: messages:read)',
+            },
+            {
+              method: 'GET',
+              path: '/api/v1/inbox/:address/messages/:id',
+              desc: 'Full sanitized HTML, text, otp, links & attachments',
+            },
+            {
+              method: 'GET',
+              path: '/api/v1/inbox/:address/stream',
+              desc: 'Server-Sent Events (SSE) real-time push stream',
+            },
           ].map((ep) => (
-            <div key={ep.path} className="tm-card rounded-2xl p-5">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-blue-600 dark:text-sky-400" />
-                <span className="rounded-md bg-blue-100 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 dark:bg-blue-950 dark:text-sky-300">
+            <div
+              key={ep.path}
+              className="rounded-xl border border-[#e7eaef] bg-white p-5 shadow-xs"
+            >
+              <div className="flex items-center gap-2 font-mono text-xs">
+                <span className="rounded-full bg-[#222429] px-2.5 py-0.5 font-bold text-[#00c497]">
                   {ep.method}
                 </span>
-                <code className="truncate font-mono text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  {ep.path}
-                </code>
+                <span className="truncate font-semibold text-[#222429]">{ep.path}</span>
               </div>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{ep.desc}</p>
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-[#6b7280]">
+                <Terminal className="h-3.5 w-3.5 shrink-0 text-[#00c497]" />
+                {ep.desc}
+              </p>
             </div>
           ))}
         </div>

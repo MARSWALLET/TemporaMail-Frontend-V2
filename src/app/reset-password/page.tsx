@@ -34,63 +34,67 @@ function ResetForm() {
   }
 
   return (
-    <div className="tm-card w-full max-w-md rounded-3xl p-8">
-      {done ? (
-        <div className="text-center">
-          <CheckCircle2 className="mx-auto h-11 w-11 text-emerald-500" />
-          <h1 className="mt-4 text-xl font-bold text-slate-900">Password updated</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            All previous sessions have been signed out for security. Sign in with your new password.
-          </p>
-          <Link
-            href="/login"
-            className="mt-6 inline-block rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Sign in
-          </Link>
-        </div>
-      ) : (
-        <>
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-              <Lock className="h-6 w-6" />
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900">Choose a new password</h1>
-            <p className="mt-1 text-sm text-slate-500">Minimum 10 characters.</p>
-          </div>
-          {error && (
-            <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-              {error}
-            </div>
-          )}
-          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-            <input
-              type="password"
-              required
-              minLength={10}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New strong passphrase"
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:brightness-110 disabled:opacity-60"
+    <div className="w-full max-w-md overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-sm">
+      <div className="bg-[#222429] px-6 py-5 text-center text-white">
+        <h1 className="font-mono text-lg font-bold">Choose a New Password</h1>
+        <p className="mt-1 font-mono text-xs text-[#9aa0ac]">Minimum 10 characters.</p>
+      </div>
+
+      <div className="p-7">
+        {done ? (
+          <div className="text-center">
+            <CheckCircle2 className="mx-auto h-11 w-11 text-[#00c497]" />
+            <h2 className="mt-4 font-mono text-base font-bold text-[#222429]">Password updated</h2>
+            <p className="mt-2 text-sm text-[#6b7280]">
+              All previous sessions have been signed out for security. Sign in with your new
+              password.
+            </p>
+            <Link
+              href="/login"
+              className="mt-6 inline-block rounded-full bg-[#00c497] px-6 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#00b087]"
             >
-              {loading ? 'Updating…' : 'Update password'}
-            </button>
-          </form>
-        </>
-      )}
+              Sign in
+            </Link>
+          </div>
+        ) : (
+          <>
+            {error && (
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-mono text-xs font-medium text-red-700">
+                {error}
+              </div>
+            )}
+            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+              <div className="relative">
+                <Lock className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#9aa0ac]" />
+                <input
+                  type="password"
+                  required
+                  minLength={10}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New strong passphrase"
+                  className="w-full rounded-full border border-[#dce0e8] bg-[#f8f9fb] py-3 pr-4 pl-10 text-sm text-[#222429] outline-none focus:border-[#00c497] focus:bg-white"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-full bg-[#00c497] py-3 font-mono text-xs font-bold text-white transition hover:bg-[#00b087] disabled:opacity-60"
+              >
+                {loading ? 'Updating…' : 'Update password'}
+              </button>
+            </form>
+          </>
+        )}
+      </div>
     </div>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="tm-hero-bg flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
-      <Suspense fallback={<div className="h-48 w-full max-w-md animate-pulse rounded-3xl bg-slate-100" />}>
+    <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center bg-[#f5f6f8] px-4 py-14">
+      <Suspense fallback={<div className="h-48 w-full max-w-md animate-pulse rounded-xl bg-white" />}>
         <ResetForm />
       </Suspense>
     </div>
