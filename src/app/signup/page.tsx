@@ -7,6 +7,12 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '@/components/TurnstileWidget';
 import { api, ApiClientError } from '@/lib/api';
+import {
+  formatFirebaseAuthError,
+  signInWithFirebaseGoogle,
+  signOutFirebase,
+  signUpWithFirebaseEmail,
+} from '@/lib/firebase';
 
 function getPasswordStrength(pw: string): { label: string; score: number; color: string } {
   if (!pw) return { label: 'At least 10 characters', score: 0, color: 'bg-[#e7eaef]' };
@@ -37,17 +43,39 @@ export default function SignupPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await api.signup(email, password, turnstileToken || undefined);
-      if (res.autoVerified) {
-        await refresh();
-        router.push('/dashboard');
-        return;
-      }
-      setSent(true);
+      const { idToken } = await signUpWithFirebaseEmail(email, password);
+      await api.loginWithFirebase(idToken, true, turnstileToken || undefined);
+      await refresh();
+      router.push('/dashboard');
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to create account');
+      if (err instanceof ApiClientError) {
+        await signOutFirebase();
+        setError(err.message);
+      } else {
+        setError(formatFirebaseAuthError(err));
+      }
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleSignUp() {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const { idToken } = await signInWithFirebaseGoogle();
+      await api.loginWithFirebase(idToken, true, turnstileToken || undefined);
+      await refresh();
+      router.push('/dashboard');
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        await signOutFirebase();
+        setError(err.message);
+      } else {
+        setError(formatFirebaseAuthError(err));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -93,9 +121,11 @@ export default function SignupPage() {
                 </div>
               )}
 
-              <a
-                href={api.getGoogleAuthUrl()}
-                className="tm2-action-pill flex w-full items-center justify-center gap-2.5 rounded-full py-3 font-mono text-xs font-semibold text-[#222429]"
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleGoogleSignUp()}
+                className="tm2-action-pill flex w-full items-center justify-center gap-2.5 rounded-full py-3 font-mono text-xs font-semibold text-[#222429] disabled:opacity-60"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -116,7 +146,7 @@ export default function SignupPage() {
                   />
                 </svg>
                 Continue with Google
-              </a>
+              </button>
 
               <div className="my-5 flex items-center gap-3">
                 <div className="h-px flex-1 bg-[#e7eaef]" />
