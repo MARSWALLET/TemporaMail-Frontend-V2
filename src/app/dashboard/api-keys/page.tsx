@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { AlertTriangle, Check, Copy, KeyRound, Mail, Plus, Settings, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { AlertTriangle, Check, Copy, KeyRound, Mail, Plus, Settings, Trash2, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { api, API_BASE_URL, ApiClientError, type ApiKeyItem } from '@/lib/api';
 
@@ -19,9 +19,11 @@ export default function ApiKeysPage() {
   const [name, setName] = useState('');
   const [scopes, setScopes] = useState<string[]>([...AVAILABLE_SCOPES]);
   const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const [revealedKeyName, setRevealedKeyName] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const revealBannerRef = useRef<HTMLDivElement | null>(null);
 
   const loadKeys = useCallback(async () => {
     try {
@@ -51,10 +53,18 @@ export default function ApiKeysPage() {
     setCreating(true);
     setError(null);
     setRevealedKey(null);
+    setRevealedKeyName(null);
+    setCopiedKey(false);
     try {
       const res = await api.createApiKey(name, scopes);
       setKeys((prev) => [res.apiKey, ...prev]);
-      setRevealedKey(res.key);
+      if (res.key) {
+        setRevealedKey(res.key);
+        setRevealedKeyName(res.apiKey.name);
+        setTimeout(() => {
+          revealBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+      }
       setName('');
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Unable to create API key');
@@ -76,9 +86,20 @@ export default function ApiKeysPage() {
 
   async function copyRevealed() {
     if (!revealedKey) return;
-    await navigator.clipboard.writeText(revealedKey);
+    try {
+      await navigator.clipboard.writeText(revealedKey);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = revealedKey;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
     setCopiedKey(true);
-    setTimeout(() => setCopiedKey(false), 1800);
+    setTimeout(() => setCopiedKey(false), 2000);
   }
 
   if (loading) {
@@ -153,21 +174,48 @@ export default function ApiKeysPage() {
       <div className="mx-auto max-w-[1040px] space-y-6 px-4 pt-8 sm:px-6">
         {/* Newly Created Key Banner */}
         {revealedKey && (
-          <div className="rounded-xl border border-[#ffea00] bg-[#222429] p-5 text-white shadow-sm">
+          <div
+            ref={revealBannerRef}
+            role="alert"
+            className="rounded-xl border-2 border-[#00c497] bg-[#222429] p-5 text-white shadow-lg"
+          >
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ffea00]" />
               <div className="min-w-0 flex-1">
-                <p className="font-mono text-sm font-bold text-white">
-                  Copy your API key now — you won&apos;t see it again
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-full bg-[#32343a] py-2 pr-2 pl-4">
-                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-semibold text-[#00c497]">
-                    {revealedKey}
-                  </code>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-sm font-bold text-white">
+                      {revealedKeyName ? `API Key Created: ${revealedKeyName}` : 'API Key Created'}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-[#ffea00]">
+                      Copy your API key now — for security, it will not be shown again.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRevealedKey(null);
+                      setRevealedKeyName(null);
+                    }}
+                    aria-label="Dismiss key banner"
+                    className="rounded-full p-1 text-[#9aa0ac] transition hover:bg-[#32343a] hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#3e4149] bg-[#18191d] p-2.5 pl-4">
+                  <input
+                    type="text"
+                    readOnly
+                    value={revealedKey}
+                    onFocus={(e) => e.currentTarget.select()}
+                    aria-label="Generated API key"
+                    className="min-w-0 flex-1 bg-transparent font-mono text-xs font-semibold text-[#00c497] outline-none selection:bg-[#00c497]/30"
+                  />
                   <button
                     type="button"
                     onClick={() => void copyRevealed()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-1.5 font-mono text-xs font-bold text-[#18191d] hover:bg-[#00b087]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-1.5 font-mono text-xs font-bold text-[#18191d] transition hover:bg-[#00b087]"
                   >
                     {copiedKey ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     {copiedKey ? 'Copied!' : 'Copy key'}
@@ -303,7 +351,7 @@ export default function ApiKeysPage() {
           <div className="p-5">
             <pre className="overflow-x-auto rounded-xl bg-[#222429] p-4 font-mono text-xs text-[#00c497]">
               {`curl -X POST ${API_BASE_URL}/api/v1/inbox \\
-  -H "Authorization: Bearer tm_live_YOUR_API_KEY" \\
+  -H "Authorization: Bearer ${revealedKey ?? 'tm_live_YOUR_API_KEY'}" \\
   -H "Content-Type: application/json" \\
   -d '{}'`}
             </pre>
