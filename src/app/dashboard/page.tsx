@@ -9,6 +9,7 @@ import {
   KeyRound,
   Mail,
   Plus,
+  RefreshCw,
   Settings,
   Sparkles,
   Trash2,
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   const [selectedInbox, setSelectedInbox] = useState<AccountInboxItem | null>(null);
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [activeMessage, setActiveMessage] = useState<FullMessage | null>(null);
+  const [refreshingMessages, setRefreshingMessages] = useState(false);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -42,12 +44,28 @@ export default function DashboardPage() {
     try {
       const [inboxRes, domRes] = await Promise.all([api.listAccountInboxes(), api.getDomains()]);
       setInboxes(inboxRes.inboxes);
+      setSelectedInbox((prev) => {
+        if (prev && inboxRes.inboxes.some((i) => i.id === prev.id)) return prev;
+        return inboxRes.inboxes[0] ?? null;
+      });
       if (domRes.domains.length > 0) {
         setDomains(domRes.domains);
         setDomain(domRes.domains[0] ?? 'temporamail.site');
       }
     } catch {
       // Handled by auth guard
+    }
+  }, []);
+
+  const fetchSelectedMessages = useCallback(async (inboxId: string) => {
+    setRefreshingMessages(true);
+    try {
+      const res = await api.listAccountInboxMessages(inboxId);
+      setMessages(res.messages);
+    } catch {
+      setMessages([]);
+    } finally {
+      setRefreshingMessages(false);
     }
   }, []);
 
@@ -63,11 +81,32 @@ export default function DashboardPage() {
       setActiveMessage(null);
       return;
     }
-    void api
-      .listAccountInboxMessages(selectedInbox.id)
-      .then((res) => setMessages(res.messages))
-      .catch(() => setMessages([]));
-  }, [selectedInbox]);
+
+    const inboxId = selectedInbox.id;
+    setActiveMessage(null);
+    void fetchSelectedMessages(inboxId);
+
+    // Subscribe to live SSE notifications for this saved inbox
+    let es: EventSource | null = null;
+    try {
+      es = new EventSource(api.getStreamUrl(selectedInbox.address));
+      es.addEventListener('message', () => {
+        void fetchSelectedMessages(inboxId);
+      });
+    } catch {
+      // Fall back to polling below
+    }
+
+    // Fallback poll every 8 seconds in case SSE reconnects
+    const poll = window.setInterval(() => {
+      void fetchSelectedMessages(inboxId);
+    }, 8000);
+
+    return () => {
+      es?.close();
+      window.clearInterval(poll);
+    };
+  }, [selectedInbox, fetchSelectedMessages]);
 
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
@@ -359,8 +398,21 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-col lg:col-span-7">
-            <div className="bg-[#222429] px-5 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
-              {selectedInbox ? selectedInbox.address : 'Messages'}
+            <div className="flex items-center justify-between gap-2 bg-[#222429] px-5 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+              <span className="truncate">
+                {selectedInbox ? `${selectedInbox.address} (${messages.length})` : 'Messages'}
+              </span>
+              {selectedInbox && (
+                <button
+                  type="button"
+                  onClick={() => void fetchSelectedMessages(selectedInbox.id)}
+                  disabled={refreshingMessages}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#32343a] px-3 py-1 font-mono text-[11px] font-semibold text-[#00c497] normal-case transition hover:bg-[#3e4149] disabled:opacity-60"
+                >
+                  <RefreshCw className={`h-3 w-3 ${refreshingMessages ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
+              )}
             </div>
             <div className="flex-1 p-6">
               {!selectedInbox ? (
@@ -414,9 +466,18 @@ export default function DashboardPage() {
                           OTP: {activeMessage.otp}
                         </div>
                       )}
-                      <pre className="mt-3 whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#374151]">
-                        {activeMessage.text}
-                      </pre>
+                      {activeMessage.text ? (
+                        <pre className="mt-3 whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#374151]">
+                          {activeMessage.text}
+                        </pre>
+                      ) : activeMessage.html ? (
+                        <div
+                          className="prose prose-sm mt-3 max-w-none overflow-x-auto rounded-lg bg-white p-4 text-xs text-[#374151]"
+                          dangerouslySetInnerHTML={{ __html: activeMessage.html }}
+                        />
+                      ) : (
+                        <p className="mt-3 font-mono text-xs text-[#9aa0ac]">(Empty message body)</p>
+                      )}
                     </div>
                   )}
                 </div>
