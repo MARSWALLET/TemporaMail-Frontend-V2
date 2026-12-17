@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Code2, LayoutDashboard, LogOut, Smartphone, User } from 'lucide-react';
+import { BookOpen, Code2, LayoutDashboard, LogOut, Smartphone, User } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 
 export function Navbar() {
@@ -20,11 +20,18 @@ export function Navbar() {
         {/* Left: Desktop dark pills (hidden on mobile just like reference) */}
         <div className="hidden items-center gap-2.5 md:flex">
           <Link
+            href="/blog"
+            className="inline-flex h-[40px] items-center gap-2 rounded-full border border-[#32353d] bg-[#2a2d34] px-4 text-xs font-medium text-zinc-200 transition hover:border-[#454954] hover:bg-[#32353d] hover:text-white"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#00c497]" />
+            <span>Blog</span>
+          </Link>
+          <Link
             href="/developers"
             className="inline-flex h-[40px] items-center gap-2 rounded-full border border-[#32353d] bg-[#2a2d34] px-4 text-xs font-medium text-zinc-200 transition hover:border-[#454954] hover:bg-[#32353d] hover:text-white"
           >
             <Code2 className="h-3.5 w-3.5 text-[#00c497]" />
-            <span>Developer API</span>
+            <span>API</span>
           </Link>
           {user ? (
             <Link

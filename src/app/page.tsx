@@ -1,8 +1,22 @@
 import Link from 'next/link';
-import { ArrowUpRight, Code2, Lock, ShieldCheck, Smartphone, Sparkles, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Code2,
+  Lock,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { LiveInbox } from '@/components/LiveInbox';
+import { fetchPublishedPosts } from '@/lib/blog';
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const recentPosts = (await fetchPublishedPosts()).slice(0, 4);
   return (
     <div className="bg-[#f5f6f8] pb-16">
       {/* Seamless Hero + White Action Strip + Inbox Card */}
@@ -109,6 +123,54 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      {/* Popular Articles (automatically populated from Admin Blog Posts) */}
+      {recentPosts.length > 0 && (
+        <section className="mx-auto mt-14 max-w-[820px] px-4 sm:px-6">
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="font-mono text-xl font-bold text-[#222429]">Popular Articles</h3>
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#00a67f] hover:underline"
+            >
+              All articles
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {recentPosts.map((post) => (
+              <Link
+                key={post.id}
+                href={`/blog/${post.slug}`}
+                className="group flex items-start justify-between gap-4 rounded-xl border border-[#e7eaef] bg-white p-5 shadow-[0_4px_16px_-10px_rgba(17,24,39,0.08)] transition hover:-translate-y-0.5 hover:border-[#00c497]"
+              >
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-mono text-sm font-bold text-[#222429] transition group-hover:text-[#00a67f]">
+                    {post.title}
+                  </h4>
+                  {post.excerpt && (
+                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#6b7280]">
+                      {post.excerpt}
+                    </p>
+                  )}
+                </div>
+                {post.coverImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={post.coverImage}
+                    alt={post.title}
+                    className="h-16 w-20 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f5f6f8] text-[#00c497]">
+                    <BookOpen className="h-5 w-5" />
+                  </div>
+                )}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

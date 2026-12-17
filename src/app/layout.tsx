@@ -40,6 +40,9 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
                   <Link href="/" className="transition hover:text-[#00c497]">
                     TEMP MAIL
                   </Link>
+                  <Link href="/blog" className="transition hover:text-[#00c497]">
+                    BLOG
+                  </Link>
                   <Link href="/developers" className="transition hover:text-[#00c497]">
                     API
                   </Link>
