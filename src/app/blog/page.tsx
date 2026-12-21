@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Calendar, Tag } from 'lucide-react';
-import { fetchPublishedPosts } from '@/lib/blog';
+import { fetchPublishedPosts, SITE_URL } from '@/lib/blog';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Blog & Privacy Guides — TemporaMail',
+  title: 'Blog & Privacy Guides',
   description:
-    'Guides on disposable email, online privacy, OTP verification, and automated email testing with TemporaMail.',
+    'Guides on temporary email, disposable inboxes, online privacy, OTP verification, anti-tracking, and automated email testing with TemporaMail.',
+  alternates: {
+    canonical: '/blog',
+  },
 };
 
 function formatDate(iso: string): string {
@@ -21,8 +24,30 @@ function formatDate(iso: string): string {
 export default async function BlogIndexPage() {
   const posts = await fetchPublishedPosts();
 
+  const blogJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'TemporaMail Blog',
+    url: `${SITE_URL}/blog`,
+    description:
+      'Privacy guides, disposable email tutorials, OTP verification tips, and developer automation articles.',
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.title,
+      description: p.excerpt,
+      url: `${SITE_URL}/blog/${p.slug}`,
+      datePublished: p.publishedAt,
+      dateModified: p.updatedAt,
+      author: { '@type': 'Person', name: p.author },
+    })),
+  };
+
   return (
     <div className="bg-[#f5f6f8] pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+      />
       {/* Dark Charcoal v2 Hero Band */}
       <section className="w-full bg-[#222429] px-4 pt-8 pb-11 text-white sm:px-6">
         <div className="mx-auto max-w-[920px] text-center">

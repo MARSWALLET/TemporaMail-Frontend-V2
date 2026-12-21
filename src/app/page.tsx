@@ -11,14 +11,67 @@ import {
   Zap,
 } from 'lucide-react';
 import { LiveInbox } from '@/components/LiveInbox';
-import { fetchPublishedPosts } from '@/lib/blog';
+import { fetchPublishedPosts, SITE_URL } from '@/lib/blog';
 
 export const revalidate = 60;
+
+const HOME_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'TemporaMail',
+      url: SITE_URL,
+      applicationCategory: 'CommunicationApplication',
+      operatingSystem: 'Web',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      description:
+        'Free temporary disposable email address generator with real-time SSE delivery, automatic OTP extraction, tracker blocking, and REST API.',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What is a disposable temporary email address?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'A disposable temporary email is a free, short-lived, receive-only inbox created without signup. It protects your primary email from spam, tracking pixels, and data breaches and deletes itself automatically when the timer expires.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How fast do OTP verification codes arrive on TemporaMail?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'TemporaMail uses zero-greylisting SMTP with live Server-Sent Events (SSE), delivering verification emails in under a second and automatically extracting OTP codes for 1-click copy.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Does TemporaMail offer a developer API for automated testing?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Free accounts include scoped REST and SSE API keys with 500 daily requests for Playwright, Cypress, Python, Node.js, and cURL workflows.',
+          },
+        },
+      ],
+    },
+  ],
+};
 
 export default async function HomePage() {
   const recentPosts = (await fetchPublishedPosts()).slice(0, 4);
   return (
     <div className="bg-[#f5f6f8] pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSON_LD) }}
+      />
       {/* Seamless Hero + White Action Strip + Inbox Card */}
       <LiveInbox />
 

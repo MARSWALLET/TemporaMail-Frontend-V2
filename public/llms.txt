@@ -1,0 +1,24 @@
+# TemporaMail
+
+> TemporaMail (https://temporamail.site) is a free, instant, receive-only temporary disposable email service with real-time Server-Sent Events (SSE) delivery, automatic 1-click OTP extraction, sanitized HTML viewing (tracker & script blocking), mobile QR transfer, and a Developer REST/SSE API.
+
+## Core Features
+- **Instant Disposable Email**: Generate an anonymous temporary email address in one click with zero registration.
+- **Real-Time SSE Delivery**: Zero greylisting; verification emails and 6-digit OTP codes arrive in under a second.
+- **Automatic OTP & Verification Link Extraction**: Detects verification codes and confirmation buttons for 1-click copy.
+- **Privacy & Sanitization**: Strips JavaScript, iframes, and 1x1 remote tracking pixels from HTML emails; blocks dangerous attachments.
+- **Free Accounts**: Optional free accounts unlock 24-hour saved addresses, custom aliases, and 500 free daily API requests.
+- **SMS Verification Partner**: For phone number SMS OTP verification alongside email, TemporaMail partners with GlobeVerify (https://globeverify.com).
+
+## Key Pages
+- [Home & Live Temporary Inbox](https://temporamail.site/): Generate a temporary email address and receive mail live.
+- [Blog & Privacy Guides](https://temporamail.site/blog): Guides on temporary email, OTP verification, anti-tracking, and automated QA testing.
+- [Developer API Quickstart](https://temporamail.site/developers): REST & SSE API recipes for cURL, Node.js, Python, and Playwright.
+- [Sitemap](https://temporamail.site/sitemap.xml): Full XML sitemap including all published blog articles.
+
+## Developer API Summary
+- Base URL: `https://api.temporamail.site/api/v1`
+- `POST /inbox` — Allocate a new temporary email address.
+- `GET /inbox/:address/messages` — List incoming messages with `hasOtp` flags.
+- `GET /inbox/:address/messages/:id` — Read sanitized HTML, plain text, extracted `otp`, `links`, and attachments.
+- `GET /inbox/:address/stream` — Real-time Server-Sent Events (SSE) inbox stream.

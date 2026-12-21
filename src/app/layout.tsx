@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/AuthProvider';
 import { Navbar } from '@/components/Navbar';
+import { SITE_URL } from '@/lib/blog';
 import './globals.css';
 
 const inter = Inter({
@@ -19,9 +20,53 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'TemporaMail — Disposable Temporary Email',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'TemporaMail — Free Temporary & Disposable Email Address',
+    template: '%s | TemporaMail',
+  },
   description:
-    'Forget about spam, advertising mailings, and tracking. TemporaMail provides instant, secure, anonymous, free temporary email addresses.',
+    'Get an instant, free temporary disposable email address with real-time SSE delivery, automatic 1-click OTP extraction, zero tracking pixels, and a free developer API.',
+  keywords: [
+    'temporary email',
+    'temp mail',
+    'disposable email',
+    '10 minute mail',
+    'burner email',
+    'free temp mail',
+    'temp mail for otp',
+    'disposable email api',
+    'anonymous email',
+    'temporamail',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'TemporaMail',
+    url: SITE_URL,
+    title: 'TemporaMail — Free Temporary & Disposable Email Address',
+    description:
+      'Instant temporary email with real-time SSE delivery, 1-click OTP extraction, tracker blocking, and developer API.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'TemporaMail — Free Temporary & Disposable Email Address',
+    description:
+      'Instant temporary email with real-time SSE delivery, 1-click OTP extraction, tracker blocking, and developer API.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
   manifest: '/manifest.json',
 };
 

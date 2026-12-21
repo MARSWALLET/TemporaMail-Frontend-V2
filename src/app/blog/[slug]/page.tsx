@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, Calendar, Mail, Smartphone, Tag, User } from 'lucide-react';
-import { fetchPublishedPost } from '@/lib/blog';
+import { fetchPublishedPost, SITE_URL } from '@/lib/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,17 +15,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const post = await fetchPublishedPost(slug);
   if (!post) {
-    return { title: 'Article Not Found — TemporaMail' };
+    return { title: 'Article Not Found' };
   }
+  const description = post.excerpt || post.content.slice(0, 155);
   return {
-    title: `${post.title} — TemporaMail Blog`,
-    description: post.excerpt || post.content.slice(0, 155),
+    title: post.title,
+    description,
+    keywords: [...post.tags, 'temporary email', 'disposable email', 'TemporaMail'],
+    alternates: {
+      canonical: `/blog/${post.slug}`,
+    },
     openGraph: {
       title: post.title,
-      description: post.excerpt || post.content.slice(0, 155),
+      description,
+      url: `${SITE_URL}/blog/${post.slug}`,
       type: 'article',
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authors: [post.author],
+      tags: [...post.tags],
       ...(post.coverImage ? { images: [post.coverImage] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description,
     },
   };
 }
@@ -34,6 +49,51 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime())
     ? ''
     : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function renderInlineLinks(text: string): ReactNode[] {
+  const regex = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g;
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null = regex.exec(text);
+  let key = 0;
+
+  while (match !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const label = match[1] ?? '';
+    const href = match[2] ?? '#';
+    const isExternal = href.startsWith('http');
+    parts.push(
+      isExternal ? (
+        <a
+          key={`link-${key++}`}
+          href={href}
+          target="_blank"
+          rel="noopener"
+          className="font-semibold text-[#009c77] underline decoration-[#00c497]/50 underline-offset-2 hover:text-[#007a5e]"
+        >
+          {label}
+        </a>
+      ) : (
+        <Link
+          key={`link-${key++}`}
+          href={href}
+          className="font-semibold text-[#009c77] underline decoration-[#00c497]/50 underline-offset-2 hover:text-[#007a5e]"
+        >
+          {label}
+        </Link>
+      ),
+    );
+    lastIndex = match.index + match[0].length;
+    match = regex.exec(text);
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return parts;
 }
 
 function renderContentBlocks(content: string) {
@@ -66,14 +126,14 @@ function renderContentBlocks(content: string) {
       return (
         <ul key={idx} className="my-4 list-disc space-y-2 pl-6 text-sm leading-7 text-[#374151]">
           {lines.map((l, i) => (
-            <li key={i}>{l.trim().slice(2)}</li>
+            <li key={i}>{renderInlineLinks(l.trim().slice(2))}</li>
           ))}
         </ul>
       );
     }
     return (
       <p key={idx} className="my-4 whitespace-pre-line text-[15px] leading-7 text-[#374151]">
-        {trimmed}
+        {renderInlineLinks(trimmed)}
       </p>
     );
   });
@@ -87,8 +147,52 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt || post.content.slice(0, 155),
+        url: `${SITE_URL}/blog/${post.slug}`,
+        mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        author: {
+          '@type': 'Person',
+          name: post.author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'TemporaMail',
+          url: SITE_URL,
+        },
+        keywords: post.tags.join(', '),
+        ...(post.coverImage ? { image: post.coverImage } : {}),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: post.title,
+            item: `${SITE_URL}/blog/${post.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="bg-[#f5f6f8] pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+
       {/* Dark Charcoal Header Band */}
       <section className="w-full bg-[#222429] px-4 pt-7 pb-10 text-white sm:px-6">
         <div className="mx-auto max-w-[780px]">
