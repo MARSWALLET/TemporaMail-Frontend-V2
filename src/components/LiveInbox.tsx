@@ -12,6 +12,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Image as ImageIcon,
   Link2,
   Paperclip,
   Pencil,
@@ -83,6 +84,7 @@ export function LiveInbox() {
   const [selectedMsgId, setSelectedMsgId] = useState<string | null>(null);
   const [fullMessage, setFullMessage] = useState<FullMessage | null>(null);
   const [viewMode, setViewMode] = useState<'html' | 'text'>('html');
+  const [showRemoteImages, setShowRemoteImages] = useState<boolean>(false);
 
   const [streamStatus, setStreamStatus] = useState<'connecting' | 'live' | 'offline'>('connecting');
   const [msLeft, setMsLeft] = useState<number>(0);
@@ -324,7 +326,18 @@ export function LiveInbox() {
 
     es.onerror = () => setStreamStatus('connecting');
 
+    // Background fallback poll every 8s (only when tab is visible) in case a proxy buffers SSE
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void api
+          .listMessages(inbox.address)
+          .then((res) => setMessages(res.messages))
+          .catch(() => {});
+      }
+    }, 8000);
+
     return () => {
+      window.clearInterval(pollTimer);
       es.close();
       eventSourceRef.current = null;
     };
@@ -383,10 +396,14 @@ export function LiveInbox() {
     if (!inbox) return;
     setSelectedMsgId(msgId);
     setLoadingMessage(true);
+    setShowRemoteImages(false);
     try {
       const full = await api.getMessage(inbox.address, msgId);
       setFullMessage(full);
-      setViewMode(full.html ? 'html' : 'text');
+      const hasVisibleHtml =
+        Boolean(full.html) &&
+        (full.html.replace(/<[^>]+>/g, '').trim().length > 0 || full.html.includes('<img'));
+      setViewMode(hasVisibleHtml ? 'html' : 'text');
     } catch {
       setError('Could not load message contents.');
     } finally {
@@ -465,6 +482,20 @@ export function LiveInbox() {
     if (!fullMessage) return null;
     return extractVerificationLink(fullMessage.html, fullMessage.text);
   }, [fullMessage]);
+
+  const hasHiddenRemoteImages = useMemo(() => {
+    if (!fullMessage?.html) return false;
+    return fullMessage.html.includes('data-remote-src=');
+  }, [fullMessage]);
+
+  const renderedEmailHtml = useMemo(() => {
+    if (!fullMessage?.html) return '';
+    if (!showRemoteImages) return fullMessage.html;
+    return fullMessage.html.replace(
+      /\bdata-remote-src=(["'])(https?:\/\/[^"']+)\1/gi,
+      'src=$1$2$1',
+    );
+  }, [fullMessage, showRemoteImages]);
 
   return (
     <div>
@@ -769,11 +800,21 @@ export function LiveInbox() {
                   <span>{new Date(fullMessage.date).toLocaleString()}</span>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-700">
                     <ShieldCheck className="h-3 w-3" />
                     Sanitized HTML · Trackers blocked
                   </span>
+                  {(hasHiddenRemoteImages || fullMessage.hasRemoteContent) && viewMode === 'html' && (
+                    <button
+                      type="button"
+                      onClick={() => setShowRemoteImages((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#dce0e8] bg-[#f8f9fb] px-2.5 py-0.5 font-mono font-semibold text-[#222429] transition hover:border-[#00c497] hover:text-[#008f6d]"
+                    >
+                      <ImageIcon className="h-3 w-3 text-[#00c497]" />
+                      {showRemoteImages ? 'Hide remote images' : 'Show images'}
+                    </button>
+                  )}
                 </div>
 
                 {/* OTP + Verification Link Bar */}
@@ -844,15 +885,15 @@ export function LiveInbox() {
               </div>
 
               <div className="pt-4">
-                {viewMode === 'html' && fullMessage.html ? (
+                {viewMode === 'html' && renderedEmailHtml ? (
                   <iframe
                     title="Email content"
                     sandbox="allow-popups allow-popups-to-escape-sandbox"
-                    srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,-apple-system,sans-serif;color:#222429;background:#ffffff;margin:0;padding:12px;line-height:1.6;font-size:14px;word-break:break-word;}a{color:#00a67f;}img{max-width:100%;height:auto;}</style></head><body>${fullMessage.html}</body></html>`}
-                    className="min-h-[340px] w-full rounded-lg border border-[#edf0f4] bg-white"
+                    srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box;}html,body{margin:0;padding:0;width:100%;overflow-x:hidden;background:#ffffff;color:#222429;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.65;}body{padding:16px;word-break:break-word;overflow-wrap:anywhere;}a{color:#00a67f;word-break:break-all;}p{margin:0 0 12px;}h1,h2,h3,h4{margin:16px 0 8px;line-height:1.3;color:#111827;}table{max-width:100% !important;width:auto !important;border-collapse:collapse;}td,th{max-width:100%;padding:4px 6px;vertical-align:top;word-break:break-word;}blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid #00c497;background:#f8f9fb;border-radius:0 8px 8px 0;color:#4b5563;}hr{border:none;border-top:1px solid #e5e7eb;margin:16px 0;}pre,code{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;}img{max-width:100% !important;height:auto !important;border-radius:6px;display:inline-block;}img:not([src]),img[src=""]{display:none !important;}</style></head><body>${renderedEmailHtml}</body></html>`}
+                    className="h-[60vh] min-h-[420px] max-h-[760px] w-full rounded-lg border border-[#edf0f4] bg-white"
                   />
                 ) : (
-                  <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#222429]">
+                  <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#edf0f4] bg-[#f8f9fb] p-4 font-sans text-sm leading-relaxed text-[#222429]">
                     {fullMessage.text || '(Empty message body)'}
                   </pre>
                 )}
