@@ -2,8 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, Calendar, Mail, Smartphone, Tag, User } from 'lucide-react';
-import { fetchPublishedPost, SITE_URL } from '@/lib/blog';
+import { ArrowLeft, ArrowUpRight, Calendar, Clock, Mail, Smartphone, Tag, User } from 'lucide-react';
+import { fetchPublishedPost } from '@/lib/blog';
+import {
+  buildArticleNode,
+  buildBreadcrumbNode,
+  buildOrganizationNode,
+  buildPageMetadata,
+  estimateReadingTime,
+} from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,30 +25,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: 'Article Not Found' };
   }
   const description = post.excerpt || post.content.slice(0, 155);
-  return {
+  return buildPageMetadata({
     title: post.title,
     description,
+    path: `/blog/${post.slug}`,
     keywords: [...post.tags, 'temporary email', 'disposable email', 'TemporaMail'],
-    alternates: {
-      canonical: `/blog/${post.slug}`,
-    },
-    openGraph: {
-      title: post.title,
-      description,
-      url: `${SITE_URL}/blog/${post.slug}`,
-      type: 'article',
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
-      authors: [post.author],
-      tags: [...post.tags],
-      ...(post.coverImage ? { images: [post.coverImage] } : {}),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: post.title,
-      description,
-    },
-  };
+    ogType: 'article',
+    ...(post.coverImage ? { ogImage: post.coverImage } : {}),
+  });
 }
 
 function formatDate(iso: string): string {
@@ -147,42 +138,27 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
+  const readMins = estimateReadingTime(post.content);
+
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'BlogPosting',
-        headline: post.title,
+      buildOrganizationNode(),
+      buildArticleNode({
+        slug: post.slug,
+        title: post.title,
         description: post.excerpt || post.content.slice(0, 155),
-        url: `${SITE_URL}/blog/${post.slug}`,
-        mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
-        author: {
-          '@type': 'Person',
-          name: post.author,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'TemporaMail',
-          url: SITE_URL,
-        },
-        keywords: post.tags.join(', '),
-        ...(post.coverImage ? { image: post.coverImage } : {}),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: post.title,
-            item: `${SITE_URL}/blog/${post.slug}`,
-          },
-        ],
-      },
+        author: post.author,
+        publishedAt: post.publishedAt,
+        updatedAt: post.updatedAt,
+        tags: post.tags,
+        ...(post.coverImage ? { coverImage: post.coverImage } : {}),
+      }),
+      buildBreadcrumbNode([
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blog' },
+        { name: post.title, path: `/blog/${post.slug}` },
+      ]),
     ],
   };
 
@@ -216,6 +192,10 @@ export default async function BlogPostPage({ params }: PageProps) {
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-[#00c497]" />
               {formatDate(post.publishedAt)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-[#00c497]" />
+              {readMins} min read
             </span>
           </div>
 

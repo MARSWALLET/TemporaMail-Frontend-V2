@@ -1,0 +1,41 @@
+# TemporaMail Complete Reference
+
+Canonical URL: https://temporamail.site/
+API Base URL: https://api.temporamail.site/api/v1
+Support Email: support@temporamail.site
+Sister Brand: GlobeVerify (https://globeverify.com)
+
+## Overview
+TemporaMail is a receive-only temporary disposable email platform designed for consumer privacy and developer QA automation. Users can generate an unguessable temporary mailbox immediately with zero registration, stream incoming emails in sub-second real time over Server-Sent Events (SSE), copy auto-extracted 6-digit OTP codes in one click, and let messages self-destruct automatically on expiry.
+
+## Core Capabilities
+1. **Zero-Greylisting Inbound SMTP**: Incoming emails are accepted, parsed, and pushed immediately to the browser or API client without artificial greylisting delays.
+2. **Real-Time SSE Streaming**: Clients subscribe to `/api/v1/inbox/:address/stream` for instant message notifications with zero manual polling.
+3. **Automatic OTP and Link Extraction**: Verification codes and primary account-confirmation URLs are extracted server-side and returned in structured JSON (`otp`, `links`).
+4. **Sanitized HTML and Tracker Blocking**: Scripts, iframes, forms, event handlers, and 1x1 remote tracking pixels are stripped before rendering. Safe inline raster images (`cid:`) are embedded cleanly, and non-tracking remote images are opt-in only.
+5. **Dangerous Attachment Blocking**: Executable and script attachment extensions (including double extensions) are rejected at the SMTP layer.
+6. **Free Accounts**: Optional free accounts unlock 24-hour saved addresses, custom aliases, up to 3 active saved addresses, TOTP 2FA with scannable QR enrollment, and scoped REST API keys (`tm_live_...`) with 500 daily requests.
+
+## Public Pages
+- `https://temporamail.site/` : Main disposable email generator and live inbox.
+- `https://temporamail.site/10-minute-mail` : Dedicated landing page for instant 10-minute throwaway email with +10m extension.
+- `https://temporamail.site/temp-mail-for-otp` : Dedicated landing page for receiving OTP codes and verification links privately.
+- `https://temporamail.site/disposable-email-api` : Dedicated landing page for QA engineers and developers automating email verification.
+- `https://temporamail.site/developers` : Interactive code snippets for cURL, Node.js, Python, and Playwright.
+- `https://temporamail.site/blog` : Original privacy, anti-tracking, and OTP testing articles.
+
+## REST & SSE API Endpoints
+- `GET /api/v1/domains` : List active disposable mail domains.
+- `POST /api/v1/inbox` : Allocate a new temporary inbox (`domain`, `ttlMinutes`). API key authentication (`Authorization: Bearer tm_live_...`) skips browser CAPTCHA.
+- `GET /api/v1/inbox/:address` : Check inbox status, remaining TTL, and message count.
+- `POST /api/v1/inbox/:address/extend` : Extend inbox lifetime (requires `x-owner-token`).
+- `DELETE /api/v1/inbox/:address` : Permanently destroy inbox and all messages (requires `x-owner-token`).
+- `GET /api/v1/inbox/:address/messages` : List message summaries including `hasOtp` and `attachmentCount`.
+- `GET /api/v1/inbox/:address/messages/:id` : Retrieve full message with sanitized `html`, plain `text`, extracted `otp`, `links`, and `attachments`.
+- `DELETE /api/v1/inbox/:address/messages/:id` : Delete a single message (requires `x-owner-token`).
+- `GET /api/v1/inbox/:address/stream` : Live Server-Sent Events (SSE) stream emitting `message` and `expired` events.
+- `GET /api/v1/blog` : List published blog posts.
+- `GET /api/v1/blog/:slug` : Retrieve a published blog post by slug.
+
+## Multi-Brand Relationship
+TemporaMail handles temporary disposable email addresses. When a signup or verification flow also requires a phone number for SMS OTP delivery, users can pair TemporaMail with our sister service GlobeVerify (https://globeverify.com).

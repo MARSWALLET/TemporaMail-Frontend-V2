@@ -4,7 +4,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/AuthProvider';
 import { Navbar } from '@/components/Navbar';
-import { SITE_URL } from '@/lib/blog';
+import { siteConfig } from '@/lib/seo';
 import './globals.css';
 
 const inter = Inter({
@@ -20,41 +20,48 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(siteConfig.baseUrl),
   title: {
-    default: 'TemporaMail — Free Temporary & Disposable Email Address',
+    default: 'TemporaMail: Free Temporary & Disposable Email Address',
     template: '%s | TemporaMail',
   },
   description:
-    'Get an instant, free temporary disposable email address with real-time SSE delivery, automatic 1-click OTP extraction, zero tracking pixels, and a free developer API.',
-  keywords: [
-    'temporary email',
-    'temp mail',
-    'disposable email',
-    '10 minute mail',
-    'burner email',
-    'free temp mail',
-    'temp mail for otp',
-    'disposable email api',
-    'anonymous email',
-    'temporamail',
-  ],
+    'Get a free temporary disposable email address with real-time SSE delivery, 1-click OTP extraction, zero tracking pixels, and a free developer API.',
+  keywords: [...siteConfig.defaultKeywords],
   alternates: {
-    canonical: '/',
+    canonical: `${siteConfig.baseUrl}/`,
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32 48x48' },
+      { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
     type: 'website',
-    siteName: 'TemporaMail',
-    url: SITE_URL,
-    title: 'TemporaMail — Free Temporary & Disposable Email Address',
+    siteName: siteConfig.brandName,
+    url: `${siteConfig.baseUrl}/`,
+    title: 'TemporaMail: Free Temporary & Disposable Email Address',
     description:
       'Instant temporary email with real-time SSE delivery, 1-click OTP extraction, tracker blocking, and developer API.',
+    images: [
+      {
+        url: `${siteConfig.baseUrl}${siteConfig.defaultOgImage}`,
+        width: 1200,
+        height: 630,
+        alt: 'TemporaMail temporary email preview',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TemporaMail — Free Temporary & Disposable Email Address',
+    title: 'TemporaMail: Free Temporary & Disposable Email Address',
     description:
       'Instant temporary email with real-time SSE delivery, 1-click OTP extraction, tracker blocking, and developer API.',
+    images: [`${siteConfig.baseUrl}${siteConfig.defaultOgImage}`],
   },
   robots: {
     index: true,
@@ -85,20 +92,20 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
                   <Link href="/" className="transition hover:text-[#00c497]">
                     TEMP MAIL
                   </Link>
+                  <Link href="/10-minute-mail" className="transition hover:text-[#00c497]">
+                    10 MINUTE MAIL
+                  </Link>
+                  <Link href="/temp-mail-for-otp" className="transition hover:text-[#00c497]">
+                    OTP MAIL
+                  </Link>
+                  <Link href="/disposable-email-api" className="transition hover:text-[#00c497]">
+                    EMAIL API
+                  </Link>
                   <Link href="/blog" className="transition hover:text-[#00c497]">
                     BLOG
                   </Link>
                   <Link href="/developers" className="transition hover:text-[#00c497]">
-                    API
-                  </Link>
-                  <Link href="/dashboard" className="transition hover:text-[#00c497]">
-                    DASHBOARD
-                  </Link>
-                  <Link href="/dashboard/api-keys" className="transition hover:text-[#00c497]">
-                    API KEYS
-                  </Link>
-                  <Link href="/settings" className="transition hover:text-[#00c497]">
-                    2FA &amp; SETTINGS
+                    DEVELOPERS
                   </Link>
                   <a
                     href="https://globeverify.com"
@@ -108,12 +115,6 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
                   >
                     VIRTUAL NUMBER
                   </a>
-                  <Link href="/login" className="transition hover:text-[#00c497]">
-                    LOGIN
-                  </Link>
-                  <Link href="/signup" className="transition hover:text-[#00c497]">
-                    SIGN UP
-                  </Link>
                 </nav>
 
                 <div className="my-7 h-px w-full bg-[#32353d]" />
@@ -126,14 +127,20 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
                       rel="noopener"
                       className="text-zinc-300 transition hover:text-[#00c497]"
                     >
-                      Temp Number (GlobeVerify)
+                      Sister Service: GlobeVerify SMS Numbers
                     </a>
                     <span className="text-zinc-600">|</span>
-                    <Link href="/developers" className="transition hover:text-zinc-200">
-                      Disposable Mail API
-                    </Link>
+                    <a href="/sitemap.xml" className="transition hover:text-zinc-200">
+                      Sitemap
+                    </a>
                     <span className="text-zinc-600">|</span>
-                    <span>Receive-Only · Zero Spam</span>
+                    <a href="/llms.txt" className="transition hover:text-zinc-200">
+                      llms.txt
+                    </a>
+                    <span className="text-zinc-600">|</span>
+                    <a href="/openapi.json" className="transition hover:text-zinc-200">
+                      OpenAPI
+                    </a>
                   </div>
 
                   <p className="font-mono text-[11px] text-zinc-500">

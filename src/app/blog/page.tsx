@@ -1,18 +1,22 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Calendar, Tag } from 'lucide-react';
-import { fetchPublishedPosts, SITE_URL } from '@/lib/blog';
+import { fetchPublishedPosts } from '@/lib/blog';
+import {
+  buildBreadcrumbNode,
+  buildOrganizationNode,
+  buildPageMetadata,
+  canonicalUrl,
+} from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: 'Blog & Privacy Guides',
   description:
     'Guides on temporary email, disposable inboxes, online privacy, OTP verification, anti-tracking, and automated email testing with TemporaMail.',
-  alternates: {
-    canonical: '/blog',
-  },
-};
+  path: '/blog',
+  keywords: ['temp mail blog', 'disposable email guides', 'email privacy', 'otp verification'],
+});
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -26,20 +30,29 @@ export default async function BlogIndexPage() {
 
   const blogJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: 'TemporaMail Blog',
-    url: `${SITE_URL}/blog`,
-    description:
-      'Privacy guides, disposable email tutorials, OTP verification tips, and developer automation articles.',
-    blogPost: posts.map((p) => ({
-      '@type': 'BlogPosting',
-      headline: p.title,
-      description: p.excerpt,
-      url: `${SITE_URL}/blog/${p.slug}`,
-      datePublished: p.publishedAt,
-      dateModified: p.updatedAt,
-      author: { '@type': 'Person', name: p.author },
-    })),
+    '@graph': [
+      buildOrganizationNode(),
+      buildBreadcrumbNode([
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blog' },
+      ]),
+      {
+        '@type': 'Blog',
+        name: 'TemporaMail Blog',
+        url: canonicalUrl('/blog'),
+        description:
+          'Privacy guides, disposable email tutorials, OTP verification tips, and developer automation articles.',
+        blogPost: posts.map((p) => ({
+          '@type': 'BlogPosting',
+          headline: p.title,
+          description: p.excerpt,
+          url: canonicalUrl(`/blog/${p.slug}`),
+          datePublished: p.publishedAt,
+          dateModified: p.updatedAt,
+          author: { '@type': 'Person', name: p.author },
+        })),
+      },
+    ],
   };
 
   return (

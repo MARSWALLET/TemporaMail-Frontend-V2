@@ -1,16 +1,28 @@
 {
   "name": "TemporaMail",
   "short_name": "TemporaMail",
-  "description": "Instant, private temporary email with real-time SSE streaming and OTP extraction.",
+  "description": "Free temporary disposable email with real-time SSE delivery, 1-click OTP extraction, and tracker blocking.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#222429",
+  "theme_color": "#00c497",
   "icons": [
     {
-      "src": "/images/logo-mark.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/icons/icon-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -1,0 +1,149 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TemporaMail Public & Developer API",
+    "version": "1.0.0",
+    "description": "Receive-only temporary disposable email REST and SSE API with automatic OTP and verification link extraction.",
+    "contact": {
+      "name": "TemporaMail Support",
+      "email": "support@temporamail.site",
+      "url": "https://temporamail.site/developers"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.temporamail.site/api/v1",
+      "description": "Production API"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Scoped TemporaMail API key (prefix tm_live_). Bypasses browser CAPTCHA on POST /inbox."
+      },
+      "ownerToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-owner-token",
+        "description": "Per-inbox owner token returned by POST /inbox."
+      }
+    }
+  },
+  "paths": {
+    "/domains": {
+      "get": {
+        "summary": "List active disposable email domains",
+        "responses": {
+          "200": {
+            "description": "List of active domains"
+          }
+        }
+      }
+    },
+    "/inbox": {
+      "post": {
+        "summary": "Create a new temporary disposable inbox",
+        "security": [{}, { "bearerApiKey": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": { "type": "string", "example": "temporamail.site" },
+                  "ttlMinutes": { "type": "integer", "minimum": 1, "maximum": 60, "default": 10 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Inbox created with address, ownerToken, and expiresAt" }
+        }
+      }
+    },
+    "/inbox/{address}": {
+      "get": {
+        "summary": "Get inbox status and remaining TTL",
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Inbox status" }, "404": { "description": "Inbox not found or expired" } }
+      },
+      "delete": {
+        "summary": "Delete an inbox immediately",
+        "security": [{ "ownerToken": [] }, { "bearerApiKey": [] }],
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Inbox deleted" } }
+      }
+    },
+    "/inbox/{address}/extend": {
+      "post": {
+        "summary": "Extend temporary inbox expiration timer",
+        "security": [{ "ownerToken": [] }],
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Updated expiresAt" } }
+      }
+    },
+    "/inbox/{address}/messages": {
+      "get": {
+        "summary": "List messages in a temporary inbox",
+        "security": [{}, { "bearerApiKey": [] }],
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Array of message summaries including hasOtp" } }
+      }
+    },
+    "/inbox/{address}/messages/{id}": {
+      "get": {
+        "summary": "Read full message with sanitized HTML, plain text, extracted OTP, and verification links",
+        "security": [{}, { "bearerApiKey": [] }],
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Full message object" } }
+      },
+      "delete": {
+        "summary": "Delete a single message",
+        "security": [{ "ownerToken": [] }],
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Message deleted" } }
+      }
+    },
+    "/inbox/{address}/stream": {
+      "get": {
+        "summary": "Stream incoming emails in real time via Server-Sent Events (SSE)",
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "text/event-stream emitting message and expired events" } }
+      }
+    },
+    "/blog": {
+      "get": {
+        "summary": "List published blog articles",
+        "responses": { "200": { "description": "Published blog summaries" } }
+      }
+    },
+    "/blog/{slug}": {
+      "get": {
+        "summary": "Get a single published blog article by slug",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Full blog article" }, "404": { "description": "Not found" } }
+      }
+    }
+  }
+}
