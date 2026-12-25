@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Code2, LayoutDashboard, LogOut, Smartphone, User } from 'lucide-react';
+import { BookOpen, Clock, Code2, LayoutDashboard, LogOut, ShieldCheck, Smartphone, User } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 
 export function Navbar() {
@@ -117,6 +117,48 @@ export function Navbar() {
           )}
         </div>
       </div>
+      {/* Secondary SEO Navigation Bar (crawled on every page on desktop & mobile) */}
+      <nav
+        aria-label="Primary navigation"
+        className="border-t border-[#2d3038] bg-[#1c1e22]/90"
+      >
+        <div className="mx-auto flex max-w-[1200px] items-center justify-start gap-1.5 overflow-x-auto px-4 py-2 sm:justify-center sm:gap-2 sm:px-6">
+          <Link
+            href="/10-minute-mail"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-zinc-300 transition hover:bg-[#2a2d34] hover:text-[#00c497]"
+          >
+            <Clock className="h-3 w-3 text-[#00c497]" />
+            10 Minute Mail
+          </Link>
+          <Link
+            href="/temp-mail-for-otp"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-zinc-300 transition hover:bg-[#2a2d34] hover:text-[#00c497]"
+          >
+            <ShieldCheck className="h-3 w-3 text-[#00c497]" />
+            Temp Mail for OTP
+          </Link>
+          <Link
+            href="/disposable-email-api"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-zinc-300 transition hover:bg-[#2a2d34] hover:text-[#00c497]"
+          >
+            <Code2 className="h-3 w-3 text-[#00c497]" />
+            Disposable Email API
+          </Link>
+          <Link
+            href="/blog"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-zinc-300 transition hover:bg-[#2a2d34] hover:text-[#00c497]"
+          >
+            <BookOpen className="h-3 w-3 text-[#00c497]" />
+            Privacy Blog
+          </Link>
+          <Link
+            href="/developers"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-zinc-300 transition hover:bg-[#2a2d34] hover:text-[#00c497]"
+          >
+            API Docs
+          </Link>
+        </div>
+      </nav>
     </header>
   );
 }

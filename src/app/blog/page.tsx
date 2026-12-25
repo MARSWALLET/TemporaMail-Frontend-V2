@@ -8,7 +8,7 @@ import {
   canonicalUrl,
 } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export const metadata = buildPageMetadata({
   title: 'Blog & Privacy Guides',

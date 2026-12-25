@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, Calendar, Clock, Mail, Smartphone, Tag, User } from 'lucide-react';
-import { fetchPublishedPost } from '@/lib/blog';
+import { fetchPublishedPost, fetchPublishedPosts } from '@/lib/blog';
 import {
   buildArticleNode,
   buildBreadcrumbNode,
@@ -12,7 +12,13 @@ import {
   estimateReadingTime,
 } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  const posts = await fetchPublishedPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 interface PageProps {
   readonly params: Promise<{ slug: string }>;

@@ -4,7 +4,7 @@ import { LOCALES } from '@/lib/locales';
 import { canonicalUrl } from '@/lib/seo';
 import { USE_CASES } from '@/lib/useCases';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
