@@ -6,11 +6,16 @@ import {
   Check,
   Clock,
   Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
   KeyRound,
   Mail,
   Plus,
   RefreshCw,
   Settings,
+  Shuffle,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -24,6 +29,35 @@ import {
   type MessageSummary,
 } from '@/lib/api';
 
+function extractVerificationLink(links: readonly string[]): string | null {
+  if (!links.length) return null;
+  const preferred = links.find((url) =>
+    /verify|confirm|activate|magic|signin|sign-in|login|auth|reset|token|code|validate/i.test(url),
+  );
+  return preferred ?? links[0] ?? null;
+}
+
+function downloadMessageEml(msg: FullMessage) {
+  const safeSubject = (msg.subject || 'message').replace(/[^a-z0-9-_]+/gi, '_').slice(0, 60);
+  const eml = [
+    `From: ${msg.from}`,
+    `To: ${msg.to.join(', ')}`,
+    `Subject: ${msg.subject || '(No subject)'}`,
+    `Date: ${msg.date}`,
+    'MIME-Version: 1.0',
+    msg.html ? 'Content-Type: text/html; charset=utf-8' : 'Content-Type: text/plain; charset=utf-8',
+    '',
+    msg.html || msg.text || '',
+  ].join('\r\n');
+  const blob = new Blob([eml], { type: 'message/rfc822;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${safeSubject}.eml`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function DashboardPage() {
   const { user, entitlements, loading } = useAuth();
   const [inboxes, setInboxes] = useState<AccountInboxItem[]>([]);
@@ -35,10 +69,15 @@ export default function DashboardPage() {
   const [selectedInbox, setSelectedInbox] = useState<AccountInboxItem | null>(null);
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [activeMessage, setActiveMessage] = useState<FullMessage | null>(null);
+  const [viewMode, setViewMode] = useState<'html' | 'text'>('html');
+  const [showImages, setShowImages] = useState(true);
+  const [otpCopied, setOtpCopied] = useState(false);
   const [refreshingMessages, setRefreshingMessages] = useState(false);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [quickGenerating, setQuickGenerating] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadInboxes = useCallback(async () => {
@@ -109,6 +148,32 @@ export default function DashboardPage() {
     };
   }, [selectedInbox, fetchSelectedMessages]);
 
+  async function handleQuickGenerate() {
+    setQuickGenerating(true);
+    setError(null);
+    try {
+      const created = await api.createAccountInbox({
+        domain,
+        ttlMinutes,
+      });
+      setInboxes((prev) => [created, ...prev]);
+      setSelectedInbox(created);
+      try {
+        await navigator.clipboard.writeText(created.address);
+        setCopiedId(created.id);
+        setTimeout(() => setCopiedId(null), 1800);
+        setToast(`Generated and copied ${created.address}`);
+      } catch {
+        setToast(`Generated ${created.address}`);
+      }
+      setTimeout(() => setToast(null), 3500);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not generate temp email');
+    } finally {
+      setQuickGenerating(false);
+    }
+  }
+
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setCreating(true);
@@ -122,11 +187,19 @@ export default function DashboardPage() {
       setCustomName('');
       setInboxes((prev) => [created, ...prev]);
       setSelectedInbox(created);
+      setToast(`Saved ${created.address} to your dashboard`);
+      setTimeout(() => setToast(null), 3000);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not create address');
     } finally {
       setCreating(false);
     }
+  }
+
+  async function handleCopyOtp(code: string) {
+    await navigator.clipboard.writeText(code);
+    setOtpCopied(true);
+    setTimeout(() => setOtpCopied(false), 1600);
   }
 
   async function handleDelete(id: string) {
@@ -202,6 +275,15 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleQuickGenerate()}
+                disabled={quickGenerating}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#ffea00] px-4 py-2 font-mono text-xs font-bold text-[#18191d] transition hover:bg-[#f5e000] disabled:opacity-60"
+              >
+                <Shuffle className={`h-3.5 w-3.5 ${quickGenerating ? 'animate-spin' : ''}`} />
+                {quickGenerating ? 'Generating…' : 'Generate Temp Email'}
+              </button>
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#00c497] px-4 py-2 font-mono text-xs font-bold text-[#18191d]"
@@ -270,14 +352,30 @@ export default function DashboardPage() {
           onSubmit={(e) => void handleCreate(e)}
           className="overflow-hidden rounded-xl border border-[#e7eaef] bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]"
         >
-          <div className="bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
-            Create a Saved Address
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#222429] px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+            <span>Create or Generate a Saved Address</span>
+            <button
+              type="button"
+              onClick={() => void handleQuickGenerate()}
+              disabled={quickGenerating}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#32343a] px-3 py-1 font-mono text-[11px] font-semibold text-[#ffea00] normal-case transition hover:bg-[#3e4149] disabled:opacity-60"
+            >
+              <Shuffle className="h-3 w-3" />
+              {quickGenerating ? 'Generating…' : '1-Click Random'}
+            </button>
           </div>
           <div className="p-6">
             <p className="text-xs text-[#6b7280]">
-              Leave custom name blank for a random address, or reserve a custom local part (3–30
-              chars).
+              Generate a random temporary email in one click, or reserve a custom local part (3 to
+              30 chars). Addresses created with your API key are also saved here automatically
+              unless you pass <code>saveToDashboard: false</code>.
             </p>
+
+            {toast && (
+              <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 font-mono text-xs font-medium text-emerald-800">
+                {toast}
+              </div>
+            )}
 
             {error && (
               <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
@@ -437,19 +535,35 @@ export default function DashboardPage() {
                       key={m.id}
                       type="button"
                       onClick={() =>
-                        void api
-                          .getAccountInboxMessage(selectedInbox.id, m.id)
-                          .then(setActiveMessage)
+                        void api.getAccountInboxMessage(selectedInbox.id, m.id).then((msg) => {
+                          setActiveMessage(msg);
+                          setViewMode(msg.html ? 'html' : 'text');
+                          setOtpCopied(false);
+                        })
                       }
-                      className="block w-full rounded-xl border border-[#e7eaef] p-4 text-left transition hover:border-[#00c497] hover:bg-[#f8f9fb]"
+                      className={`block w-full rounded-xl border p-4 text-left transition ${
+                        activeMessage?.id === m.id
+                          ? 'border-[#00c497] bg-[#00c497]/8'
+                          : 'border-[#e7eaef] hover:border-[#00c497] hover:bg-[#f8f9fb]'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-[#00a67f]">{m.from}</span>
-                        {m.hasOtp && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#00c497]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#008f6d]">
-                            <Sparkles className="h-3 w-3" /> OTP
+                        <span className="truncate font-mono text-xs font-bold text-[#00a67f]">
+                          {m.from}
+                        </span>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {m.hasOtp && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#00c497]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#008f6d]">
+                              <Sparkles className="h-3 w-3" /> OTP
+                            </span>
+                          )}
+                          <span className="font-mono text-[10px] text-[#9aa0ac]">
+                            {new Date(m.date).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
                           </span>
-                        )}
+                        </div>
                       </div>
                       <p className="mt-1 text-sm font-semibold text-[#222429]">
                         {m.subject || '(No subject)'}
@@ -457,32 +571,132 @@ export default function DashboardPage() {
                     </button>
                   ))}
 
-                  {activeMessage && (
-                    <div className="mt-4 rounded-xl border border-[#e7eaef] bg-[#f8f9fb] p-5">
-                      <p className="font-mono text-sm font-bold text-[#222429]">
-                        {activeMessage.subject}
-                      </p>
-                      {activeMessage.otp && (
-                        <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#00c497]/15 px-3.5 py-1 font-mono text-sm font-bold text-[#008f6d]">
-                          OTP: {activeMessage.otp}
+                  {activeMessage && (() => {
+                    const verifyLink = extractVerificationLink(activeMessage.links);
+                    return (
+                      <div className="mt-4 rounded-xl border border-[#e7eaef] bg-[#f8f9fb] p-4 sm:p-5">
+                        <div className="flex flex-col gap-3 border-b border-[#e7eaef] pb-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0">
+                            <p className="font-mono text-sm font-bold text-[#222429]">
+                              {activeMessage.subject || '(No subject)'}
+                            </p>
+                            <p className="mt-0.5 truncate font-mono text-xs text-[#6b7280]">
+                              From: <span className="text-[#222429]">{activeMessage.from}</span>
+                            </p>
+                            <p className="font-mono text-[11px] text-[#9aa0ac]">
+                              {new Date(activeMessage.date).toLocaleString()}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {activeMessage.html && activeMessage.text && (
+                              <div className="inline-flex overflow-hidden rounded-full border border-[#dce0e8] bg-white p-0.5 font-mono text-[11px]">
+                                <button
+                                  type="button"
+                                  onClick={() => setViewMode('html')}
+                                  className={`rounded-full px-2.5 py-1 font-semibold transition ${
+                                    viewMode === 'html'
+                                      ? 'bg-[#222429] text-white'
+                                      : 'text-[#6b7280] hover:text-[#222429]'
+                                  }`}
+                                >
+                                  HTML
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setViewMode('text')}
+                                  className={`rounded-full px-2.5 py-1 font-semibold transition ${
+                                    viewMode === 'text'
+                                      ? 'bg-[#222429] text-white'
+                                      : 'text-[#6b7280] hover:text-[#222429]'
+                                  }`}
+                                >
+                                  Text
+                                </button>
+                              </div>
+                            )}
+
+                            {activeMessage.html && viewMode === 'html' && (
+                              <button
+                                type="button"
+                                onClick={() => setShowImages((v) => !v)}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#dce0e8] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#374151] transition hover:border-[#00c497] hover:text-[#008f6d]"
+                                title="Toggle remote images"
+                              >
+                                {showImages ? (
+                                  <>
+                                    <EyeOff className="h-3 w-3" /> Hide images
+                                  </>
+                                ) : (
+                                  <>
+                                    <Eye className="h-3 w-3" /> Show images
+                                  </>
+                                )}
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => downloadMessageEml(activeMessage)}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#dce0e8] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#374151] transition hover:border-[#00c497] hover:text-[#008f6d]"
+                              title="Download as .eml"
+                            >
+                              <Download className="h-3 w-3" /> .eml
+                            </button>
+                          </div>
                         </div>
-                      )}
-                      {activeMessage.html ? (
-                        <iframe
-                          title="Saved inbox message"
-                          sandbox="allow-popups allow-popups-to-escape-sandbox"
-                          srcDoc={buildResponsiveEmailSrcDoc(activeMessage.html, true)}
-                          className="mt-3 h-[50vh] min-h-[340px] max-h-[640px] w-full rounded-lg border border-[#e7eaef] bg-white"
-                        />
-                      ) : activeMessage.text ? (
-                        <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white p-4 font-sans text-xs leading-relaxed text-[#374151]">
-                          {activeMessage.text}
-                        </pre>
-                      ) : (
-                        <p className="mt-3 font-mono text-xs text-[#9aa0ac]">(Empty message body)</p>
-                      )}
-                    </div>
-                  )}
+
+                        {(activeMessage.otp || verifyLink) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            {activeMessage.otp && (
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyOtp(activeMessage.otp!)}
+                                className="inline-flex items-center gap-2 rounded-full bg-[#00c497] px-3.5 py-1.5 font-mono text-xs font-bold text-[#18191d] transition hover:bg-[#00b087]"
+                              >
+                                <Sparkles className="h-3.5 w-3.5" />
+                                OTP: {activeMessage.otp}
+                                {otpCopied ? (
+                                  <Check className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
+                              </button>
+                            )}
+
+                            {verifyLink && (
+                              <a
+                                href={verifyLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#222429] px-3.5 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-[#32343a]"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5 text-[#00c497]" />
+                                Open Verification Link
+                              </a>
+                            )}
+                          </div>
+                        )}
+
+                        {activeMessage.html && viewMode === 'html' ? (
+                          <iframe
+                            title="Saved inbox message"
+                            sandbox="allow-popups allow-popups-to-escape-sandbox"
+                            srcDoc={buildResponsiveEmailSrcDoc(activeMessage.html, showImages)}
+                            className="mt-3 h-[52vh] min-h-[340px] max-h-[680px] w-full rounded-lg border border-[#e7eaef] bg-white"
+                          />
+                        ) : activeMessage.text ? (
+                          <pre className="mt-3 max-h-[520px] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#e7eaef] bg-white p-4 font-sans text-xs leading-relaxed text-[#374151]">
+                            {activeMessage.text}
+                          </pre>
+                        ) : (
+                          <p className="mt-3 font-mono text-xs text-[#9aa0ac]">
+                            (Empty message body)
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>

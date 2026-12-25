@@ -53,7 +53,12 @@
                 "type": "object",
                 "properties": {
                   "domain": { "type": "string", "example": "temporamail.site" },
-                  "ttlMinutes": { "type": "integer", "minimum": 1, "maximum": 60, "default": 10 }
+                  "ttlMinutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 10 },
+                  "saveToDashboard": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "When authenticated with an API key, saves the generated inbox to your Dashboard by default. Pass false to keep it ephemeral."
+                  }
                 }
               }
             }
