@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { fetchPublishedPosts } from '@/lib/blog';
+import { LOCALES } from '@/lib/locales';
 import { canonicalUrl } from '@/lib/seo';
+import { USE_CASES } from '@/lib/useCases';
 
 export const revalidate = 300;
 
@@ -45,6 +47,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const useCaseRoutes: MetadataRoute.Sitemap = USE_CASES.map((u) => ({
+    url: canonicalUrl(`/temp-mail-for/${u.slug}`),
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
+  const localeRoutes: MetadataRoute.Sitemap = LOCALES.map((l) => ({
+    url: canonicalUrl(`/${l.code}`),
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
   const posts = await fetchPublishedPosts();
   const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: canonicalUrl(`/blog/${post.slug}`),
@@ -53,5 +69,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...blogRoutes];
+  return [...staticRoutes, ...useCaseRoutes, ...localeRoutes, ...blogRoutes];
 }

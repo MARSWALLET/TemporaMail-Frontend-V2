@@ -30,6 +30,14 @@ export const metadata: Metadata = {
   keywords: [...siteConfig.defaultKeywords],
   alternates: {
     canonical: `${siteConfig.baseUrl}/`,
+    languages: {
+      en: `${siteConfig.baseUrl}/`,
+      es: `${siteConfig.baseUrl}/es`,
+      fr: `${siteConfig.baseUrl}/fr`,
+      pt: `${siteConfig.baseUrl}/pt`,
+      id: `${siteConfig.baseUrl}/id`,
+      'x-default': `${siteConfig.baseUrl}/`,
+    },
   },
   icons: {
     icon: [
@@ -116,6 +124,41 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
                     VIRTUAL NUMBER
                   </a>
                 </nav>
+
+                {/* Use-Case & Language SEO Links (zero orphaned pages) */}
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-[11px] text-zinc-400">
+                  <Link href="/temp-mail-for/free-trials" className="hover:text-[#00c497]">
+                    Free Trials
+                  </Link>
+                  <Link href="/temp-mail-for/discord" className="hover:text-[#00c497]">
+                    Discord
+                  </Link>
+                  <Link href="/temp-mail-for/canva" className="hover:text-[#00c497]">
+                    Canva
+                  </Link>
+                  <Link href="/temp-mail-for/figma" className="hover:text-[#00c497]">
+                    Figma
+                  </Link>
+                  <Link href="/temp-mail-for/chatgpt" className="hover:text-[#00c497]">
+                    AI Tools
+                  </Link>
+                  <Link href="/temp-mail-for/playwright" className="hover:text-[#00c497]">
+                    Playwright
+                  </Link>
+                  <span className="text-zinc-600">|</span>
+                  <Link href="/es" className="hover:text-[#00c497]">
+                    ES
+                  </Link>
+                  <Link href="/fr" className="hover:text-[#00c497]">
+                    FR
+                  </Link>
+                  <Link href="/pt" className="hover:text-[#00c497]">
+                    PT
+                  </Link>
+                  <Link href="/id" className="hover:text-[#00c497]">
+                    ID
+                  </Link>
+                </div>
 
                 <div className="my-7 h-px w-full bg-[#32353d]" />
 

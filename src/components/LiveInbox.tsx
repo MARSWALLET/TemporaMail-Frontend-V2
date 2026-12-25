@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import {
   AlertTriangle,
   ArrowLeft,
+  Bell,
   Check,
   ChevronRight,
   Clock,
@@ -22,6 +23,8 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import {
@@ -54,6 +57,35 @@ function formatTime(iso: string): string {
     return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } catch {
     return '';
+  }
+}
+
+function playArrivalChime(): void {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const tone = (freq: number, start: number, dur: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    };
+    tone(587.33, now, 0.14);
+    tone(880, now + 0.11, 0.22);
+    setTimeout(() => void ctx.close(), 480);
+  } catch {
+    // Ignore WebAudio autoplay blocks
   }
 }
 
@@ -93,7 +125,25 @@ export function LiveInbox() {
   const [loadingMessage, setLoadingMessage] = useState<boolean>(false);
   const [copiedAddr, setCopiedAddr] = useState<boolean>(false);
   const [copiedOtp, setCopiedOtp] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [autoCopyOtp, setAutoCopyOtp] = useState<boolean>(true);
+  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(false);
+  const [autoCopiedToast, setAutoCopiedToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const soundEnabledRef = useRef(true);
+  const autoCopyOtpRef = useRef(true);
+  const notificationsEnabledRef = useRef(false);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+  useEffect(() => {
+    autoCopyOtpRef.current = autoCopyOtp;
+  }, [autoCopyOtp]);
+  useEffect(() => {
+    notificationsEnabledRef.current = notificationsEnabled;
+  }, [notificationsEnabled]);
 
   // Modals
   const [qrOpen, setQrOpen] = useState<boolean>(false);
@@ -300,19 +350,51 @@ export function LiveInbox() {
           if (prev.some((m) => m.id === summary.id)) return prev;
           return [summary, ...prev];
         });
+        if (soundEnabledRef.current) {
+          playArrivalChime();
+        }
         if (summary.hasOtp) {
           void api
             .getMessage(inbox.address, summary.id)
             .then((full) => {
               document.title = full.otp
-                ? `(${full.otp}) New OTP — TemporaMail`
-                : '(1) New Mail — TemporaMail';
+                ? `(${full.otp}) New OTP | TemporaMail`
+                : '(1) New Mail | TemporaMail';
+              if (full.otp && autoCopyOtpRef.current && navigator.clipboard) {
+                void navigator.clipboard
+                  .writeText(full.otp)
+                  .then(() => {
+                    setAutoCopiedToast(`Auto-copied OTP: ${full.otp}`);
+                    setTimeout(() => setAutoCopiedToast(null), 3500);
+                  })
+                  .catch(() => {});
+              }
+              if (
+                notificationsEnabledRef.current &&
+                'Notification' in window &&
+                Notification.permission === 'granted'
+              ) {
+                new Notification(full.otp ? `OTP Code: ${full.otp}` : 'New TemporaMail Message', {
+                  body: `${summary.from}: ${summary.subject || '(No subject)'}`,
+                  icon: '/icons/icon-192.png',
+                });
+              }
             })
             .catch(() => {
-              document.title = '(1) New Mail — TemporaMail';
+              document.title = '(1) New Mail | TemporaMail';
             });
         } else {
-          document.title = `(1) ${summary.subject || 'New Mail'} — TemporaMail`;
+          document.title = `(1) ${summary.subject || 'New Mail'} | TemporaMail`;
+          if (
+            notificationsEnabledRef.current &&
+            'Notification' in window &&
+            Notification.permission === 'granted'
+          ) {
+            new Notification('New TemporaMail Message', {
+              body: `${summary.from}: ${summary.subject || '(No subject)'}`,
+              icon: '/icons/icon-192.png',
+            });
+          }
         }
       } catch {
         void refreshMessages(inbox.address);
@@ -643,6 +725,67 @@ export function LiveInbox() {
                 <Plus className="h-3 w-3 text-[#00c497]" />
                 10 min
               </button>
+              <button
+                type="button"
+                onClick={() => setAutoCopyOtp((v) => !v)}
+                title="Automatically copy 6-digit OTP to clipboard when email arrives"
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                  autoCopyOtp
+                    ? 'bg-[#00c497]/20 text-[#00c497]'
+                    : 'bg-[#2c2f36] text-[#9aa0ac] hover:text-zinc-200'
+                }`}
+              >
+                <Sparkles className="h-3 w-3" />
+                Auto-Copy OTP
+              </button>
+              <button
+                type="button"
+                onClick={() => setSoundEnabled((v) => !v)}
+                title={soundEnabled ? 'Mute arrival sound' : 'Enable arrival sound'}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                  soundEnabled
+                    ? 'bg-[#2c2f36] text-zinc-200'
+                    : 'bg-[#2c2f36] text-[#6b7280]'
+                }`}
+              >
+                {soundEnabled ? (
+                  <Volume2 className="h-3 w-3 text-[#00c497]" />
+                ) : (
+                  <VolumeX className="h-3 w-3" />
+                )}
+                Chime
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (typeof window === 'undefined' || !('Notification' in window)) return;
+                  if (notificationsEnabled) {
+                    setNotificationsEnabled(false);
+                    return;
+                  }
+                  if (Notification.permission === 'granted') {
+                    setNotificationsEnabled(true);
+                    return;
+                  }
+                  const perm = await Notification.requestPermission();
+                  if (perm === 'granted') setNotificationsEnabled(true);
+                }}
+                title="Browser desktop alerts"
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                  notificationsEnabled
+                    ? 'bg-[#00c497]/20 text-[#00c497]'
+                    : 'bg-[#2c2f36] text-[#9aa0ac] hover:text-zinc-200'
+                }`}
+              >
+                <Bell className="h-3 w-3" />
+                Alerts
+              </button>
+              {autoCopiedToast && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#00c497] px-2.5 py-1 font-bold text-[#18191d]">
+                  <Check className="h-3 w-3" />
+                  {autoCopiedToast}
+                </span>
+              )}
             </div>
           )}
 
