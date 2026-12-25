@@ -184,27 +184,42 @@ Whenever a signup form asks for SMS phone verification in addition to email, pai
 ];
 
 export async function fetchPublishedPosts(): Promise<BlogSummary[]> {
+  const merged = new Map<string, BlogSummary>();
+
+  // Start with built-in flagship posts so /blog and /sitemap.xml are never empty
+  for (const { content: _content, ...summary } of FALLBACK_POSTS) {
+    merged.set(summary.slug, summary);
+  }
+
+  // Merge live DB posts on top (live DB edits & new Admin posts take priority by slug)
   try {
     const res = await fetch(`${API_BASE_URL}/api/v1/blog`, {
-      next: { revalidate: 60 },
+      cache: 'no-store',
     });
     if (res.ok) {
       const data = (await res.json()) as { posts?: BlogSummary[] };
-      if (Array.isArray(data.posts) && data.posts.length > 0) {
-        return data.posts;
+      if (Array.isArray(data.posts)) {
+        for (const p of data.posts) {
+          if (p && typeof p.slug === 'string') {
+            merged.set(p.slug.toLowerCase(), p);
+          }
+        }
       }
     }
   } catch {
-    // Fall back to built-in flagship posts when API is offline or not yet redeployed
+    // Keep built-in posts when API is temporarily unreachable
   }
-  return FALLBACK_POSTS.map(({ content: _content, ...summary }) => summary);
+
+  return Array.from(merged.values()).sort(
+    (a, b) => Date.parse(b.publishedAt || b.updatedAt) - Date.parse(a.publishedAt || a.updatedAt),
+  );
 }
 
 export async function fetchPublishedPost(slug: string): Promise<BlogPost | null> {
   const normalized = slug.trim().toLowerCase();
   try {
     const res = await fetch(`${API_BASE_URL}/api/v1/blog/${encodeURIComponent(normalized)}`, {
-      next: { revalidate: 60 },
+      cache: 'no-store',
     });
     if (res.ok) {
       return (await res.json()) as BlogPost;

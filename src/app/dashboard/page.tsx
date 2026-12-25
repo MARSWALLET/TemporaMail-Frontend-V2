@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { buildResponsiveEmailSrcDoc } from '@/lib/emailHtml';
 import {
   api,
   ApiClientError,
@@ -466,15 +467,17 @@ export default function DashboardPage() {
                           OTP: {activeMessage.otp}
                         </div>
                       )}
-                      {activeMessage.text ? (
-                        <pre className="mt-3 whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#374151]">
+                      {activeMessage.html ? (
+                        <iframe
+                          title="Saved inbox message"
+                          sandbox="allow-popups allow-popups-to-escape-sandbox"
+                          srcDoc={buildResponsiveEmailSrcDoc(activeMessage.html, true)}
+                          className="mt-3 h-[50vh] min-h-[340px] max-h-[640px] w-full rounded-lg border border-[#e7eaef] bg-white"
+                        />
+                      ) : activeMessage.text ? (
+                        <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white p-4 font-sans text-xs leading-relaxed text-[#374151]">
                           {activeMessage.text}
                         </pre>
-                      ) : activeMessage.html ? (
-                        <div
-                          className="prose prose-sm mt-3 max-w-none overflow-x-auto rounded-lg bg-white p-4 text-xs text-[#374151]"
-                          dangerouslySetInnerHTML={{ __html: activeMessage.html }}
-                        />
                       ) : (
                         <p className="mt-3 font-mono text-xs text-[#9aa0ac]">(Empty message body)</p>
                       )}

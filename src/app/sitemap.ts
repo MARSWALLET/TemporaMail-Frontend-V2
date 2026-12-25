@@ -4,70 +4,43 @@ import { LOCALES } from '@/lib/locales';
 import { canonicalUrl } from '@/lib/seo';
 import { USE_CASES } from '@/lib/useCases';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: canonicalUrl('/'),
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: canonicalUrl('/10-minute-mail'),
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: canonicalUrl('/temp-mail-for-otp'),
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: canonicalUrl('/disposable-email-api'),
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: canonicalUrl('/blog'),
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: canonicalUrl('/developers'),
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-  ];
+  const entries = new Map<string, MetadataRoute.Sitemap[number]>();
 
-  const useCaseRoutes: MetadataRoute.Sitemap = USE_CASES.map((u) => ({
-    url: canonicalUrl(`/temp-mail-for/${u.slug}`),
-    lastModified: now,
-    changeFrequency: 'weekly',
-    priority: 0.85,
-  }));
+  const add = (
+    path: string,
+    changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'],
+    priority: number,
+    lastModified: Date = now,
+  ) => {
+    const url = canonicalUrl(path);
+    entries.set(url, { url, lastModified, changeFrequency, priority });
+  };
 
-  const localeRoutes: MetadataRoute.Sitemap = LOCALES.map((l) => ({
-    url: canonicalUrl(`/${l.code}`),
-    lastModified: now,
-    changeFrequency: 'weekly',
-    priority: 0.85,
-  }));
+  add('/', 'daily', 1.0);
+  add('/10-minute-mail', 'weekly', 0.9);
+  add('/temp-mail-for-otp', 'weekly', 0.9);
+  add('/disposable-email-api', 'weekly', 0.9);
+  add('/blog', 'daily', 0.9);
+  add('/developers', 'weekly', 0.8);
+
+  for (const u of USE_CASES) {
+    add(`/temp-mail-for/${u.slug}`, 'weekly', 0.85);
+  }
+
+  for (const l of LOCALES) {
+    add(`/${l.code}`, 'weekly', 0.85);
+  }
 
   const posts = await fetchPublishedPosts();
-  const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: canonicalUrl(`/blog/${post.slug}`),
-    lastModified: new Date(post.updatedAt || post.publishedAt),
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
+  for (const post of posts) {
+    const parsedDate = new Date(post.updatedAt || post.publishedAt);
+    const validDate = Number.isNaN(parsedDate.getTime()) ? now : parsedDate;
+    add(`/blog/${post.slug}`, 'weekly', 0.8, validDate);
+  }
 
-  return [...staticRoutes, ...useCaseRoutes, ...localeRoutes, ...blogRoutes];
+  return Array.from(entries.values());
 }

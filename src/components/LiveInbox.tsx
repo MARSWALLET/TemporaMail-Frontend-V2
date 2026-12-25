@@ -35,6 +35,7 @@ import {
   type MessageSummary,
 } from '@/lib/api';
 import { extractVerificationLink } from '@/lib/linkExtractor';
+import { buildResponsiveEmailSrcDoc } from '@/lib/emailHtml';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '@/components/TurnstileWidget';
 
 const STORAGE_KEY = 'temporamail_v2_active_inbox';
@@ -116,7 +117,7 @@ export function LiveInbox() {
   const [selectedMsgId, setSelectedMsgId] = useState<string | null>(null);
   const [fullMessage, setFullMessage] = useState<FullMessage | null>(null);
   const [viewMode, setViewMode] = useState<'html' | 'text'>('html');
-  const [showRemoteImages, setShowRemoteImages] = useState<boolean>(false);
+  const [showRemoteImages, setShowRemoteImages] = useState<boolean>(true);
 
   const [streamStatus, setStreamStatus] = useState<'connecting' | 'live' | 'offline'>('connecting');
   const [msLeft, setMsLeft] = useState<number>(0);
@@ -478,7 +479,7 @@ export function LiveInbox() {
     if (!inbox) return;
     setSelectedMsgId(msgId);
     setLoadingMessage(true);
-    setShowRemoteImages(false);
+    setShowRemoteImages(true);
     try {
       const full = await api.getMessage(inbox.address, msgId);
       setFullMessage(full);
@@ -569,15 +570,6 @@ export function LiveInbox() {
     if (!fullMessage?.html) return false;
     return fullMessage.html.includes('data-remote-src=');
   }, [fullMessage]);
-
-  const renderedEmailHtml = useMemo(() => {
-    if (!fullMessage?.html) return '';
-    if (!showRemoteImages) return fullMessage.html;
-    return fullMessage.html.replace(
-      /\bdata-remote-src=(["'])(https?:\/\/[^"']+)\1/gi,
-      'src=$1$2$1',
-    );
-  }, [fullMessage, showRemoteImages]);
 
   return (
     <div>
@@ -1028,12 +1020,12 @@ export function LiveInbox() {
               </div>
 
               <div className="pt-4">
-                {viewMode === 'html' && renderedEmailHtml ? (
+                {viewMode === 'html' && fullMessage.html ? (
                   <iframe
                     title="Email content"
                     sandbox="allow-popups allow-popups-to-escape-sandbox"
-                    srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box;}html,body{margin:0;padding:0;width:100%;overflow-x:hidden;background:#ffffff;color:#222429;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.65;}body{padding:16px;word-break:break-word;overflow-wrap:anywhere;}a{color:#00a67f;word-break:break-all;}p{margin:0 0 12px;}h1,h2,h3,h4{margin:16px 0 8px;line-height:1.3;color:#111827;}table{max-width:100% !important;width:auto !important;border-collapse:collapse;}td,th{max-width:100%;padding:4px 6px;vertical-align:top;word-break:break-word;}blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid #00c497;background:#f8f9fb;border-radius:0 8px 8px 0;color:#4b5563;}hr{border:none;border-top:1px solid #e5e7eb;margin:16px 0;}pre,code{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;}img{max-width:100% !important;height:auto !important;border-radius:6px;display:inline-block;}img:not([src]),img[src=""]{display:none !important;}</style></head><body>${renderedEmailHtml}</body></html>`}
-                    className="h-[60vh] min-h-[420px] max-h-[760px] w-full rounded-lg border border-[#edf0f4] bg-white"
+                    srcDoc={buildResponsiveEmailSrcDoc(fullMessage.html, showRemoteImages)}
+                    className="h-[62vh] min-h-[420px] max-h-[780px] w-full rounded-lg border border-[#edf0f4] bg-white"
                   />
                 ) : (
                   <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[#edf0f4] bg-[#f8f9fb] p-4 font-sans text-sm leading-relaxed text-[#222429]">
