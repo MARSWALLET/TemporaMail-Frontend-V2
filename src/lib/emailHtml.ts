@@ -43,31 +43,23 @@ export function buildResponsiveEmailSrcDoc(rawSanitizedHtml: string, showRemoteI
     }
     table {
       max-width: 100% !important;
-      width: 100% !important;
       border-collapse: collapse;
     }
     td, th {
-      max-width: 100% !important;
-      padding: 4px 6px;
-      vertical-align: top;
       word-break: break-word;
     }
     img {
       max-width: 100% !important;
       height: auto !important;
-      object-fit: contain;
-      border-radius: 6px;
-      display: inline-block;
+      border-radius: 4px;
     }
     img:not([src]), img[src=""] {
       display: none !important;
     }
     blockquote {
       margin: 12px 0;
-      padding: 10px 14px;
-      border-left: 3px solid #00c497;
-      background: #f8f9fb;
-      border-radius: 0 8px 8px 0;
+      padding: 8px 14px;
+      border-left: 3px solid #d1d5db;
       color: #4b5563;
     }
     hr {
@@ -81,14 +73,8 @@ export function buildResponsiveEmailSrcDoc(rawSanitizedHtml: string, showRemoteI
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12.5px;
     }
-    @media (max-width: 540px) {
-      body { padding: 12px; font-size: 13.5px; }
-      table, thead, tbody, tr, td, th {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-      }
-      td, th { padding: 4px 0 !important; }
+    @media (max-width: 480px) {
+      body { padding: 10px; font-size: 13.5px; }
     }
   </style>
 </head>
